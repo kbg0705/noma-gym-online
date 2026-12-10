@@ -125,6 +125,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
 .ms i{width:22px;height:22px;border-radius:50%;border:2px solid #4A4E57;flex:none}.ms i.d{background:var(--mint);border-color:var(--mint)}
 .avs{display:flex}.avs>*{margin-right:-8px;border:2px solid var(--bg)}
 .off{position:absolute;left:0;right:0;bottom:0;padding:6px;text-align:center;font-size:11px;color:var(--warn);background:#000;display:none;z-index:60}
+.nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(img/noma_logo.svg) center/contain no-repeat;mask:url(img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
 </style>
 </head>
 <body>
@@ -146,7 +147,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="snack" id="snack"></div>
   <div class="off" id="off">연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id);
 const IC={
@@ -191,7 +192,7 @@ const btn=(label,act,sec)=>`<button class="cta${sec?' sec':''}" data-act="${act}
 /* ---------- 화면들 ---------- */
 const V={
  name(){return `<div class="body fade" style="display:flex;flex-direction:column;justify-content:center">
-  <b style="font-size:20px;letter-spacing:.1em;color:var(--mint)">NOMA</b>
+  <i class="nlogo" aria-label="NOMA GYM" style="height:30px;color:var(--mint)"></i>
   <h1 style="margin-top:18px">반가워요!<br>이름을 알려 주세요</h1>
   <p class="sub" style="margin-top:10px">소라 코치와 같은 반 회원에게 이 이름으로 보여요</p>
   <input id="nmIn" class="nmin" maxlength="8" placeholder="이름" autocomplete="off" enterkeyhint="go">
@@ -262,7 +263,7 @@ const V={
  </div>`+foot(btn('다음','toFeel'));},
  feel(){return nav('','detail')+`<div class="body fade"><h1>오늘 운동 어땠어요?</h1><p class="sub" style="margin-top:8px">남겨 주면 다음 수업 강도를 맞춰요</p>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">${['조금 힘들었어요','딱 좋았어요','더 할 수 있었어요'].map(o=>`<button class="chip${draft===o?' on':''}" style="height:56px;border-radius:14px;font-size:16px" data-feel="${o}">${o}</button>`).join('')}</div></div>`+foot(btn('홈으로','finish'));},
- home(){return `<div class="nav" style="padding:0 20px"><b style="font-size:20px;letter-spacing:.04em">NOMA</b><span class="sp"></span></div><div class="body fade">
+ home(){return `<div class="nav" style="padding:0 20px"><i class="nlogo" aria-label="NOMA GYM" style="height:24px;color:#fff"></i><span class="sp"></span></div><div class="body fade">
   <div class="card m" style="display:flex;justify-content:space-between;align-items:center"><div><div class="sub" style="font-size:13px">다음 수업</div><b>목 11/12 · 19:00 상체 집중</b></div><span class="badge">예약 추천</span></div>
   <div class="ey" style="margin-top:26px">11월 9일 월요일</div><h1>정현님의 오늘</h1>
   <div class="ring" style="--p:100%"><div><b style="font-size:26px">완료</b><span class="sub" style="font-size:13px">도쿄에서 1회</span></div></div>
@@ -318,7 +319,7 @@ const V={
   <div class="card m"><div class="sub" style="font-size:13px">${S.booking?'예약한 수업':'다음 수업 추천'}</div><div style="font-size:22px;font-weight:700;margin-top:6px">${S.booking?S.booking.time+' · '+esc(S.booking.cls):'목 11/12 19:00 · 상체 집중'}</div><div class="sub" style="font-size:13px;margin-top:4px">${S.booking?esc(S.booking.place):'도쿄 원격 존 · 소라 코치 · 지윤님도 예약했어요'}</div></div>
   <h3>이번 주 시간표</h3>${[['화 11/10','07:30','12분 AMRAP 바벨'],['목 11/12','19:00','상체 집중'],['토 11/14','09:00','20분 서킷 맨몸']].map(r=>`<div class="row"><span class="k">${r[0]}</span><span class="v">${r[1]} · ${r[2]}</span></div>`).join('')}
  </div>`;},
- idle(){return `<div class="center"><b style="font-size:22px;letter-spacing:.06em">NOMA</b><p class="sub" style="margin-top:12px">부스 화면의 QR을 찍으면 시작해요</p></div>`;},
+ idle(){return `<div class="center"><i class="nlogo" aria-label="NOMA GYM" style="height:36px;color:#fff"></i><p class="sub" style="margin-top:12px">부스 화면의 QR을 찍으면 시작해요</p></div>`;},
 };
 
 const TABBED={home:'home',classes:'classes',feed:'community',cheers:'community',challenge:'community'};

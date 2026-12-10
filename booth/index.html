@@ -16,7 +16,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 #left{position:absolute;left:0;top:0;width:576px;height:1080px;overflow:hidden;
  background:radial-gradient(ellipse at 50% 46%,rgba(69,224,210,.13),transparent 60%),linear-gradient(180deg,#0d1312,#060808);border-right:1px solid rgba(255,255,255,.07)}
 #lp-top{position:absolute;left:48px;right:48px;top:44px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:600;color:rgba(255,255,255,.7)}
-#lp-top .brand{color:var(--mint);font-weight:700;letter-spacing:.04em}
+#lp-top .brand{color:var(--mint);height:28px}
 #exName{position:absolute;left:48px;top:104px;font-size:56px;font-weight:800;letter-spacing:-.03em}
 #exSub{position:absolute;left:48px;top:178px;font-size:24px;color:rgba(255,255,255,.72);font-weight:500}
 #demo{position:absolute;left:0;top:220px;width:576px;height:520px}
@@ -101,13 +101,14 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 #done td:first-child{font-weight:600}
 #done td.m{color:var(--mint)}
 #done .tip{font-size:30px;margin-top:36px;font-weight:600}
+.nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(../img/noma_logo.svg) center/contain no-repeat;mask:url(../img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
 </style>
 </head>
 <body>
 <div id="stage">
   <!-- 왼쪽: 따라하기 -->
   <div id="left">
-    <div id="lp-top"><span class="brand">NOMA GYM</span><span id="step">상체 2분 · 1 / 3</span></div>
+    <div id="lp-top"><i class="nlogo brand" aria-label="NOMA GYM"></i><span id="step">상체 2분 · 1 / 3</span></div>
     <div id="exName">숄더 프레스</div>
     <div id="exSub">양손을 머리 위로 쭉 밀어 올려요</div>
     <canvas id="demo" width="576" height="520"></canvas>
@@ -159,7 +160,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../common.js?v=9"></script>
+<script src="../common.js?v=10"></script>
 <script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body,()=>NOMA.guests(NOMA.state).map(g=>g.name).slice(-3).join('·'));});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);

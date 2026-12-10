@@ -55,12 +55,14 @@ h1{font-size:44px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}
   .head{text-align:center}
   .lb.l{order:1}.join{order:2}.under.l{order:3}.lb.r{order:4}.ops{order:5}.under.r{order:6}
 }
+.nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(img/noma_logo.svg) center/contain no-repeat;mask:url(img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="head">
-    <div class="ey">NOMA GYM 2031 · 커넥티드경험디자인 3팀</div>
+    <i class="nlogo" aria-label="NOMA GYM" style="height:36px;color:#fff"></i>
+    <div class="ey" style="margin-top:20px">2031 · 커넥티드경험디자인 3팀</div>
     <h1>노마짐 연결 프로토타입</h1>
     <p>회원 폰 · 코치 대시보드 · 부스 웹캠, 세 화면이 실시간으로 이어져요.</p>
   </div>
@@ -88,7 +90,7 @@ h1{font-size:44px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 const Q=location.search, P=new URLSearchParams(Q);
 const room=P.get('room'), roomQ=room?'?room='+encodeURIComponent(room):'';

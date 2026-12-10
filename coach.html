@@ -15,8 +15,9 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;color:var(--t);-web
 button{font-family:inherit;cursor:pointer}
 /* 상단 */
 #top{position:absolute;left:48px;right:48px;top:28px;height:56px;display:flex;align-items:center;gap:28px}
-#top .logo{font-size:22px;font-weight:800;letter-spacing:.06em}
-#top .logo span{color:var(--mint);font-weight:600;letter-spacing:0;margin-left:10px;font-size:18px}
+#top .logo{display:flex;align-items:center;font-size:22px;font-weight:800}
+#top .logo .nlogo{height:30px;color:#fff}
+#top .logo span{color:var(--mint);font-weight:600;letter-spacing:0;margin-left:14px;font-size:18px}
 #top .cls{display:flex;align-items:baseline;gap:12px;font-size:26px;font-weight:700;color:var(--t1);letter-spacing:-.01em;padding-left:28px;border-left:1px solid rgba(255,255,255,.14);line-height:32px}
 #top .cls span{font-size:20px;font-weight:600;color:var(--mint)}
 #top .sp{flex:1}
@@ -120,13 +121,14 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 #qr .box{background:#fff;border-radius:24px;padding:32px;text-align:center;color:#111}
 #qr .box p{margin-top:16px;font-size:18px;font-weight:700}#qr .box small{display:block;margin-top:6px;color:#555;font-size:14px}
 #off{position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:14px;color:var(--warn);display:none}
+.nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(img/noma_logo.svg) center/contain no-repeat;mask:url(img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="glow"></div>
   <div id="top">
-    <div class="logo">NOMA GYM<span>코치 · 소라</span></div>
+    <div class="logo"><i class="nlogo" aria-label="NOMA GYM"></i><span>코치 · 소라</span></div>
     <div class="cls" id="clsLine"><span>19:00</span>12분 AMRAP 덤벨</div>
     <div class="sp"></div>
     <div class="chipS" id="stChip"><i></i><span>수업 준비</span></div>
@@ -210,7 +212,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
