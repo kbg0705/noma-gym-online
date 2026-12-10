@@ -24,6 +24,7 @@ button{font-family:inherit;cursor:pointer}
 .chipS{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:18px;background:var(--msf);color:var(--mintT);font-weight:700;font-size:15px}
 .chipS i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
 .chipS.live i{animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
+.xbtn{width:44px;height:44px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important}
 .ghost{height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--t2);font-size:15px;font-weight:600}
 /* 공통 */
 .view{position:absolute;left:48px;right:48px;top:104px;bottom:40px;display:none}
@@ -212,7 +213,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
       </div>
     </div>
     <div id="focus">
-      <div class="hdr"><img src="img/p_jh.png"><div><b>정현</b><span>도쿄 · 신주쿠 3번 룸 · 응원 <em id="fCheer" style="font-style:normal"></em></span></div><div style="flex:1"></div><button class="ghost" id="closeFocus">전체로 돌아가기</button></div>
+      <div class="hdr"><img src="img/p_jh.png"><div><b>정현</b><span>도쿄 · 신주쿠 3번 룸 · 응원 <em id="fCheer" style="font-style:normal"></em></span></div><div style="flex:1"></div><button class="ghost xbtn" id="closeFocus" aria-label="닫기" title="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="fk"><div><div class="l">심박</div><div class="n" id="fHr">128<small>bpm</small></div></div><div><div class="l" id="fEx">숄더 프레스</div><div class="n" id="fReps">0<small>회</small></div></div><div><div class="l">좋은 자세</div><div class="n" id="fGood" style="color:var(--mintT)">0<small>회</small></div></div></div>
       <div style="margin-top:26px;font-size:15px;color:var(--sub);font-weight:600">자세 피드백 기록 · 부스 카메라</div>
       <div class="log" id="fLog"></div>
