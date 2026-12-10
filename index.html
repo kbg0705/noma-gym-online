@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노마짐 연결 프로토타입</title>
+<style>
+@font-face{font-family:"Pretendard Variable";src:url(fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920}
+body{margin:0;min-height:100vh;background:#060707;color:#F3F4F5;font-family:"Pretendard Variable",sans-serif;display:flex;align-items:center;justify-content:center}
+.w{display:flex;gap:64px;align-items:center;padding:40px}
+h1{font-size:40px;margin:0 0 8px;letter-spacing:-.02em}p{color:#9DA1A9;margin:0 0 32px;font-size:18px}
+a{display:flex;justify-content:space-between;align-items:center;gap:40px;padding:20px 24px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#F3F4F5;text-decoration:none;font-size:20px;font-weight:700;margin-bottom:12px;width:460px}
+a span{font-size:15px;color:#8FECE3;font-weight:600}
+a:hover{border-color:rgba(71,224,212,.5)}
+.qr{background:#fff;border-radius:24px;padding:24px;text-align:center;color:#111}
+.qr b{display:block;margin-top:12px;font-size:18px}.qr small{color:#555;font-size:14px}
+button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);color:#9DA1A9;border-radius:10px;padding:10px 16px;font:600 15px "Pretendard Variable";cursor:pointer}
+</style>
+</head>
+<body>
+<div class="w">
+  <div>
+    <h1>노마짐 연결 프로토타입</h1>
+    <p>세 화면이 실시간으로 이어져요. 노트북에서 코치와 부스를 열고, 폰으로 QR을 찍어요.</p>
+    <a href="coach.html" target="_blank">코치 대시보드 <span>노트북 · 발표 화면</span></a>
+    <a href="booth/index.html" target="_blank">부스 웹캠 체험 <span>노트북 · 카메라</span></a>
+    <a href="m.html" target="_blank">회원 모바일 <span>폰 · 또는 미리보기</span></a>
+    <button id="reset">처음부터 다시</button>
+  </div>
+  <div class="qr"><div id="q"></div><b>회원 앱 열기</b><small id="u"></small></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script>
+let made=false;
+NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:240,height:240});document.getElementById('u').textContent=url;});
+document.getElementById('reset').onclick=()=>{if(confirm('모든 화면을 처음 상태로 돌릴까요?'))NOMA.reset();};
+</script>
+</body>
+</html>
