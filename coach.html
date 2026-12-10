@@ -95,6 +95,10 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 #sentPop .ok{width:64px;height:64px;border-radius:50%;background:var(--mint);color:#06201d;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}#sentPop .ok svg{width:30px;height:30px}
 #sentPop b{display:block;font-size:28px;font-weight:800}
 #sentPop p{font-size:17px;color:var(--sub);margin-top:10px;line-height:1.5}
+#sentPop .pbtn{display:flex;gap:10px;margin-top:26px}
+#sentPop .pbtn button{flex:1;height:56px;border-radius:14px;font-size:18px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--t1)}
+#sentPop .pbtn #popNew{background:var(--mint);color:#06201d;border-color:var(--mint)}
+#sentPop .pnote{display:block;margin-top:12px;font-size:13px;color:var(--sub)}
 #jhCard{border:1.5px solid rgba(71,224,212,.45);background:linear-gradient(160deg,rgba(71,224,212,.08),rgba(255,255,255,.015) 60%);box-shadow:0 12px 40px rgba(71,224,212,.08)}
 #jhCard h4{color:var(--mintT)}
 #jhCard .ai{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(71,224,212,.08);border:1px solid rgba(71,224,212,.28);color:var(--t1)}
@@ -243,12 +247,12 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
     </div>
   </div>
 
-  <div id="sentPop"><div class="box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b id="sentTit">전송 완료</b><p id="sentSub"></p></div></div>
+  <div id="sentPop"><div class="box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b id="sentTit">전송 완료</b><p id="sentSub"></p><div class="pbtn"><button id="popMore">다른 회원에게 보내기</button><button id="popNew">새 체험 시작하기</button></div><small class="pnote">새 체험을 시작하면 코치·부스·회원 화면이 모두 처음으로 돌아가요</small></div></div>
   <div id="qr"><div class="box"><div id="qrImg"></div><p>폰 카메라로 찍어 주세요</p><small id="qrUrl"></small></div></div>
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -408,7 +412,9 @@ setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},10
 setInterval(()=>{const im=[...document.querySelectorAll('#cam img')];const i=im.findIndex(x=>x.classList.contains('on'));im.forEach((x,k)=>x.classList.toggle('on',k===(i+1)%im.length));$('camLb').textContent=`서울 본점 · 박스 카메라 ${(i+1)%im.length+1}`;},8000);
 setInterval(()=>{const k=$('kTime');if(k&&$('camT'))$('camT').textContent=k.textContent;},1000);
 document.addEventListener('input',e=>{if(e.target.id==='comment')$('sendBtn').disabled=!e.target.value.trim();});
-$('sentPop').addEventListener('click',()=>$('sentPop').classList.remove('on'));
+$('sentPop').addEventListener('click',async e=>{
+ if(e.target.id==='popNew'){$('sentPop').classList.remove('on');alertShown=false;REP=null;SENTV.clear();$('comment').value='';await NOMA.reset();return;}
+ if(e.target.id==='popMore'||e.target.id==='sentPop'){$('sentPop').classList.remove('on');}});
 document.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now()});}
@@ -420,7 +426,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='endBtn'){await NOMA.patch({stage:'ended',focus:false});}
  if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);$('sendBtn').disabled=false;}
  if(t.id==='sendBtn'){const c=$('comment').value.trim();if(!c)return;const R=M.find(m=>repKey(m)===REP)||M[0];
-  const pop=()=>{$('sentTit').textContent='전송 완료';$('sentSub').innerHTML=`${R.n}님 폰으로 리포트를 보냈어요<br>다른 회원을 눌러 이어서 보낼 수 있어요`;$('sentPop').classList.add('on');clearTimeout(window._sp);window._sp=setTimeout(()=>$('sentPop').classList.remove('on'),2200);$('comment').value='';$('sendBtn').disabled=true;};
+  const pop=()=>{$('sentTit').textContent='전송 완료';$('sentSub').innerHTML=`${R.n}님 폰으로 리포트를 보냈어요`;$('sentPop').classList.add('on');$('comment').value='';$('sendBtn').disabled=true;};
   if(!R.me){SENTV.add(R.n);pop();render();return;}
   pop();const st=stats(S);
   await NOMA.patch({stage:'sent',report:{title:'도쿄에서도 끝까지 완주했어요',comment:c,stats:{reps:st.reps,good:st.good,hr:st.hr},
