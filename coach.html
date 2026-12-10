@@ -73,6 +73,18 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 .ai{display:flex;gap:10px;font-size:16px;line-height:1.55;color:var(--t2);margin-top:14px}
 .ai svg{flex:none;width:18px;height:18px;margin-top:3px}
 /* 원격 회원 AI 분석 카드: 민트 테두리로 살짝 강조 */
+#repHead .av{width:52px;height:52px;font-size:20px}
+#repState{font-size:14px;color:var(--sub);min-height:20px;margin-top:10px}#repState b{color:var(--mintT)}
+#sendBtn:disabled{opacity:.35;cursor:default}
+#endT tr.sel td{background:rgba(71,224,212,.08)}#endT tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--mint)}
+#endT tr[data-rep]{cursor:pointer}#endT tr[data-rep]:hover td{background:rgba(255,255,255,.03)}
+#sentPop{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+#sentPop.on{opacity:1;pointer-events:auto}
+#sentPop .box{width:460px;padding:40px 36px 36px;border-radius:24px;background:#15191b;border:1px solid rgba(71,224,212,.35);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateY(10px) scale(.97);transition:transform .25s}
+#sentPop.on .box{transform:none}
+#sentPop .ok{width:64px;height:64px;border-radius:50%;background:var(--mint);color:#06201d;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}#sentPop .ok svg{width:30px;height:30px}
+#sentPop b{display:block;font-size:28px;font-weight:800}
+#sentPop p{font-size:17px;color:var(--sub);margin-top:10px;line-height:1.5}
 #jhCard{border:1.5px solid rgba(71,224,212,.45);background:linear-gradient(160deg,rgba(71,224,212,.08),rgba(255,255,255,.015) 60%);box-shadow:0 12px 40px rgba(71,224,212,.08)}
 #jhCard h4{color:var(--mintT)}
 #jhCard .ai{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(71,224,212,.08);border:1px solid rgba(71,224,212,.28);color:var(--t1)}
@@ -201,23 +213,25 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
       <div class="left"><table id="endT"></table></div>
       <div class="right">
         <div class="panel" style="flex:1;display:flex;flex-direction:column" id="repPanel">
-          <div class="pp"><img src="img/p_jh.png"><div><b>정현 리포트</b><span>도쿄 원격 · 자동 요약에 코치 코멘트를 더해요</span></div></div>
+          <div class="pp" id="repHead"></div>
           <div id="autoSum" style="margin-top:16px"></div>
           <div class="ailb" id="aiLb"><span class="spark"></span>AI 추천 코멘트</div>
           <div class="sug" id="sug"></div>
           <textarea id="comment" placeholder="정현님에게 남길 코멘트"></textarea>
           <div style="flex:1"></div>
-          <button class="big" id="sendBtn" style="margin-top:16px">리포트 전송</button>
+          <div id="repState"></div>
+          <button class="big" id="sendBtn" style="margin-top:12px" disabled>보내기</button>
         </div>
       </div>
     </div>
   </div>
 
+  <div id="sentPop"><div class="box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b id="sentTit">전송 완료</b><p id="sentSub"></p></div></div>
   <div id="qr"><div class="box"><div id="qrImg"></div><p>폰 카메라로 찍어 주세요</p><small id="qrUrl"></small></div></div>
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=12"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -238,7 +252,7 @@ const VIRT=[
  {n:'준호',loc:'서울',cond:82,w:'17.5kg',cheer:'함께',memo:'좋음',hr:137},
 ];
 // 폰으로 들어온 회원(guests)을 맨 위에, 나머지는 화면용 가상 회원으로 11명을 채워요
-let M=[JH,...VIRT],SELG=null;const GOBJ={};
+let M=[JH,...VIRT],SELG=null;let REP=null;const SENTV=new Set();const repKey=m=>m.gid||m.n;const GOBJ={};
 function guestsOf(s){return NOMA.guests(s);}
 function gv(s,gid){const G=(gid&&s.guests&&s.guests[gid])||{};let st=s.stage;if(st==='idle')st=gid?(G.stage||'arrived'):'idle';
  return {...s,stage:st,condition:{...s.condition,...(G.condition||{})},cheer:{...s.cheer,...(G.cheer||{})},changed:G.changed||[],booking:G.booking||s.booking,feedback:G.feedback||null,gstage:G.stage};}
@@ -327,7 +341,19 @@ function renderEnd(s){
  const starMin=rows.filter(r=>!r.need).map(r=>r.gr).sort((a,b)=>b-a)[2]||100;
  $('endT').innerHTML=`<tr><th>회원</th><th>참여</th><th>완주</th><th>평균 심박</th><th>좋은 자세</th><th>리포트</th></tr>`+rows.map(({m,me,gr,need})=>{
   const badge=need?`<span class="ico fire" title="코칭 받은 회원">${FIRE}</span>`:(gr>=starMin?`<span class="ico star" title="오늘 잘한 회원">${STAR}</span>`:'');const sent=me&&['sent','done'].includes(s.stage);const gdone=me&&(m.gid?gv(s,m.gid).gstage==='done':s.stage==='done');
-  return `<tr class="${me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}${badge}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(gdone?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
+  const vsent=SENTV.has(m.n);
+  return `<tr class="${me?'me':''}${repKey(m)===REP?' sel':''}" data-rep="${repKey(m)}" ${m.gid?`data-gid="${m.gid}"`:''}><td><div class="who">${av(m)}${m.n}${badge}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(gdone?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):vsent?'<span class="tag m">전송됨</span>':need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
+ // 리포트 받을 사람: 표에서 고른 회원 (처음엔 원격 회원)
+ if(!REP||!rows.find(r=>repKey(r.m)===REP)){REP=repKey(rows[0].m);}
+ const R=rows.find(r=>repKey(r.m)===REP),RM=R.m,RN=RM.n;
+ $('repHead').innerHTML=`${av(RM)}<div><b>${RN} 리포트</b><span>${RM.loc==='도쿄'?'도쿄 원격':'서울 현장'} · 자동 요약에 코치 코멘트를 더해요</span></div>`;
+ $('comment').placeholder=`${RN}님에게 남길 코멘트`;
+ if(!R.me){
+  $('autoSum').innerHTML=`<div class="mrow"><span class="k">완주</span><span class="v">완주 · 12분 AMRAP</span></div><div class="mrow"><span class="k">평균 심박</span><span class="v">${RM.hr+6} bpm</span></div><div class="mrow"><span class="k">좋은 자세</span><span class="v">${R.gr}%</span></div><div class="mrow"><span class="k">오늘 메모</span><span class="v">${RM.memo||'좋음'}</span></div>`;
+  const vs=[`${RN}님, 오늘 끝까지 리듬을 잘 지켰어요. 다음 수업에서도 지금처럼 가요!`,R.gr>=88?`좋은 자세 ${R.gr}%, 오늘 반에서 손꼽히게 깔끔했어요. 무게를 한 단계 올려봐도 좋아요.`:`마지막 라운드에서 자세가 조금 흐트러졌어요. 다음엔 횟수보다 자세를 먼저 챙겨봐요.`,`오늘 반 분위기를 같이 끌어줘서 고마워요. 목요일 19:00에 또 봐요!`];
+  $('sug').innerHTML=vs.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
+  $('repState').innerHTML=SENTV.has(RN)?`<b>전송됨</b> · ${RN}님 폰에 도착했어요`:'';
+  $('sendBtn').disabled=!$('comment').value.trim();$('sendBtn').textContent='보내기';return;}
  const top=st.errs[0];
  $('autoSum').innerHTML=`<div class="mrow"><span class="k">총 횟수 · 좋은 자세</span><span class="v">${st.reps}회 · ${st.good}회</span></div>${st.ex.map(e=>`<div class="mrow"><span class="k">${e.name}</span><span class="v">${e.reps}회 (좋은 자세 ${e.good})</span></div>`).join('')}<div class="mrow"><span class="k">가장 많이 짚은 곳</span><span class="v">${top?`${top[0]} ${top[1]}번`:'없음'}</span></div>`;
  const sug=[
@@ -335,8 +361,9 @@ function renderEnd(s){
   `잠이 짧았던 날치고 페이스가 좋았어요. 다음 수업은 시작 무게를 원래대로 올려볼게요.`,
   `도쿄에서도 서울 반이랑 같은 리듬으로 움직였어요. 목요일 19:00 상체 수업에서 또 봐요!`];
  $('sug').innerHTML=sug.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
- const sent=['sent','done'].includes(s.stage);$('sendBtn').disabled=sent;const ng=guestsOf(s).length;const sg=gv(s,SELG);
- $('sendBtn').textContent=(sg.gstage==='done'||(!SELG&&s.stage==='done'))?`정현님 확인 · "${sg.feedback||s.feedback||''}"`:sent?(ng>1?`전송 완료 · ${ng}명 폰에 도착`:'전송 완료 · 정현님 폰에 도착'):(ng>1?`리포트 전송 · 원격 ${ng}명`:'리포트 전송');
+ const sent=['sent','done'].includes(s.stage);const sg=gv(s,SELG);const fb=sg.gstage==='done'||(!SELG&&s.stage==='done');
+ $('repState').innerHTML=fb?`<b>확인함</b> · "${(sg.feedback||s.feedback||'').replace(/[<>&]/g,'')}"`:sent?`<b>전송됨</b> · ${RN}님 폰에 도착했어요`:'';
+ $('sendBtn').disabled=!$('comment').value.trim();$('sendBtn').textContent='보내기';
 }
 
 /* ---------- 화면 전환 ---------- */
@@ -347,7 +374,7 @@ function chipText(s){const gs=guestsOf(s);if(s.stage!=='idle'||!gs.length)return
 function render(){if(!S)return;const s=S;buildM(s);
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===VIEW[s.stage]));
  $('stChip').className='chipS'+(s.stage==='live'?' live':'');$('stChip').lastChild.textContent=chipText(s);
- const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').innerHTML=`<span>${bk.time}</span>${bk.cls}`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
+ const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').innerHTML=`<span>${bk.time||'19:00'}</span>${(bk.cls||'12분 AMRAP 덤벨').split(' · ')[0]}`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
  if(VIEW[s.stage]==='vPrep')renderPrep(s);
  if(s.stage==='live')renderLive(s);
  if(VIEW[s.stage]==='vEnd')renderEnd(s);
@@ -360,16 +387,22 @@ NOMA.connect((s,prev)=>{$('off').style.display='none';S=s;
 setTimeout(()=>{if(QS.get('focus')&&S&&S.stage==='live'){$('focus').style.transition='none';$('focus').classList.add('on');$('alert').classList.remove('on');}if(QS.get('sug')!==null){const b=document.querySelectorAll('[data-sug]')[+QS.get('sug')];if(b)$('comment').value=decodeURIComponent(b.dataset.sug);}},300);
 setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},1000);
 
+document.addEventListener('input',e=>{if(e.target.id==='comment')$('sendBtn').disabled=!e.target.value.trim();});
+$('sentPop').addEventListener('click',()=>$('sentPop').classList.remove('on'));
 document.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now()});}
+ const rr=t.closest('#endT tr[data-rep]');if(rr&&rr.dataset.rep!==REP){REP=rr.dataset.rep;$('comment').value='';if(!rr.dataset.gid)render();}
  const gr=t.closest('[data-gid]');if(gr){SELG=gr.dataset.gid;if(S&&S.stage==='live'){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:SELG});}render();}
  if(t.id==='openFocus'||t.closest('[data-focus]')){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:true});}
  if(t.id==='closeFocus'){$('focus').classList.remove('on');NOMA.patch({focus:false});}
  if(t.dataset&&t.dataset.q){t.classList.add('sent');setTimeout(()=>t.classList.remove('sent'),800);NOMA.push('coachMsgs',SELG?{text:t.dataset.q,t:Date.now(),to:SELG}:{text:t.dataset.q,t:Date.now()});}
  if(t.id==='endBtn'){await NOMA.patch({stage:'ended',focus:false});}
- if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);}
- if(t.id==='sendBtn'){const st=stats(S);const c=$('comment').value.trim()||'출장 중에도 끝까지 함께해줘서 고마워요. 목요일에 또 봐요!';
+ if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);$('sendBtn').disabled=false;}
+ if(t.id==='sendBtn'){const c=$('comment').value.trim();if(!c)return;const R=M.find(m=>repKey(m)===REP)||M[0];
+  const pop=()=>{$('sentTit').textContent='전송 완료';$('sentSub').innerHTML=`${R.n}님 폰으로 리포트를 보냈어요<br>다른 회원을 눌러 이어서 보낼 수 있어요`;$('sentPop').classList.add('on');clearTimeout(window._sp);window._sp=setTimeout(()=>$('sentPop').classList.remove('on'),2200);$('comment').value='';$('sendBtn').disabled=true;};
+  if(!R.me){SENTV.add(R.n);pop();render();return;}
+  pop();const st=stats(S);
   await NOMA.patch({stage:'sent',report:{title:'도쿄에서도 끝까지 완주했어요',comment:c,stats:{reps:st.reps,good:st.good,hr:st.hr},
    ex:st.ex.map(e=>({...e,tip:(S.booth?.tips||{})[e.k]||''})),
    cheers:[{from:'지윤',img:'img/p_jy.png',text:'도쿄에서도 화이팅!',when:'1라운드'},{from:'강민',text:'마지막까지 같이 가요',when:'3라운드'},...S.coachMsgs.slice(-2).map(m=>({from:'소라 코치',img:'img/p_sr.png',text:m.text,when:'수업 중'}))]}});}
