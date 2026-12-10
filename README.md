@@ -30,6 +30,15 @@
 - 주소에 `:8780`이 있으면(=`python3 server.py`로 켠 경우) 예전처럼 노트북 서버로 연결돼요.
 - 공개 서버라 이름·메시지 같은 시연 데이터만 오가게 해 주세요.
 
+## 같이 고치기 (Claude로)
+
+1. GitHub 알림이나 메일로 온 저장소 초대를 수락해요.
+2. claude.ai에서 GitHub를 연결하고(https://claude.ai/connect-github), Claude GitHub 앱 설정에서 `kbg0705/noma-gym-online` 저장소를 허용해요 (https://github.com/apps/claude/installations/select_target).
+3. Claude Code(웹이나 앱)에서 이 저장소를 골라 고치고 싶은 걸 말하면 돼요. `main`에 올리면 1~2분 뒤 https://kbg0705.github.io/noma-gym-online/ 에 반영돼요.
+4. 화면을 고친 뒤에는 `common.js?v=숫자`의 숫자를 하나 올려 주세요. 브라우저에 예전 파일이 남는 걸 막아 줘요.
+
+여러 회원이 동시에 들어올 수 있어요. 회원마다 이름·예약·컨디션·입장은 따로(`guests`), 수업 시작·종료·리포트는 반 전체(`stage`)로 움직여요.
+
 ## 클릭해서 넘겨 보는 프로토타입 (발표·공유용)
 
 `클릭프로토타입/노마짐_프로토타입.html` 하나만 있으면 돼요. 서버 없이 더블클릭해서 크롬으로 열면 바로 보여요.
