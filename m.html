@@ -158,7 +158,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="snack" id="snack"></div>
   <div class="off" id="off">연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
-<script src="common.js?v=19"></script>
+<script src="common.js?v=20"></script>
 <script>
 const $=id=>document.getElementById(id);
 const IC={
@@ -202,11 +202,11 @@ const btn=(label,act,sec)=>`<button class="cta${sec?' sec':''}" data-act="${act}
 
 /* ---------- 화면들 ---------- */
 const V={
- name(){return `<div class="body fade" style="display:flex;flex-direction:column;justify-content:center">
+ name(){return `<div class="body fade" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
   <i class="nlogo" aria-label="NOMA GYM" style="height:30px;color:var(--mint)"></i>
   <h1 style="margin-top:18px">반가워요!<br>이름을 알려 주세요</h1>
   <p class="sub" style="margin-top:10px">소라 코치와 같은 반 회원에게 이 이름으로 보여요</p>
-  <input id="nmIn" class="nmin" maxlength="8" placeholder="이름" autocomplete="off" enterkeyhint="go">
+  <input id="nmIn" class="nmin" style="text-align:center" maxlength="8" placeholder="이름" autocomplete="off" enterkeyhint="go">
  </div>`+foot(btn('입장하기','join'));},
  arrive(){const sl=SLOTS[endPick];return nav('')+`<div class="body fade">
   <div class="ey">11월 9일 월요일 · 오후 4:12</div><h1>정현님,<br>지금 도쿄에 계시네요</h1>
