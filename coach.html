@@ -248,7 +248,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=16"></script>
+<script src="common.js?v=17"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -364,7 +364,7 @@ function renderEnd(s){
  if(!REP||!rows.find(r=>repKey(r.m)===REP)){REP=repKey(rows[0].m);}
  const R=rows.find(r=>repKey(r.m)===REP),RM=R.m,RN=RM.n;
  $('repHead').innerHTML=`${av(RM)}<div><b>${RN} 리포트</b><span>${RM.loc==='도쿄'?'도쿄 원격':'서울 현장'} · 자동 요약에 코치 코멘트를 더해요</span></div>`;
- $('comment').placeholder=`${RN}님에게 남길 코멘트`;
+ {const cm=$('comment');cm.placeholder=`${RN}님에게 남길 코멘트`;cm.dataset.oph=cm.placeholder;} // 이름 바꾸기 기능이 예전 문구로 되돌리지 않게 기준 문구도 같이 바꿔요
  if(!R.me){
   $('autoSum').innerHTML=`<div class="mrow"><span class="k">완주</span><span class="v">완주 · 12분 AMRAP</span></div><div class="mrow"><span class="k">평균 심박</span><span class="v">${RM.hr+6} bpm</span></div><div class="mrow"><span class="k">좋은 자세</span><span class="v">${R.gr}%</span></div><div class="mrow"><span class="k">오늘 메모</span><span class="v">${RM.memo||'좋음'}</span></div>`;
   const vs=[`${RN}님, 오늘 끝까지 리듬을 잘 지켰어요. 다음 수업에서도 지금처럼 가요!`,R.gr>=88?`좋은 자세 ${R.gr}%, 오늘 반에서 손꼽히게 깔끔했어요. 무게를 한 단계 올려봐도 좋아요.`:`마지막 라운드에서 자세가 조금 흐트러졌어요. 다음엔 횟수보다 자세를 먼저 챙겨봐요.`,`오늘 반 분위기를 같이 끌어줘서 고마워요. 목요일 19:00에 또 봐요!`];
