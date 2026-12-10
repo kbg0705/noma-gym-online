@@ -17,7 +17,8 @@ button{font-family:inherit;cursor:pointer}
 #top{position:absolute;left:48px;right:48px;top:28px;height:56px;display:flex;align-items:center;gap:28px}
 #top .logo{font-size:22px;font-weight:800;letter-spacing:.06em}
 #top .logo span{color:var(--mint);font-weight:600;letter-spacing:0;margin-left:10px;font-size:18px}
-#top .cls{font-size:18px;color:var(--t2);font-weight:500}
+#top .cls{display:flex;align-items:baseline;gap:12px;font-size:26px;font-weight:700;color:var(--t1);letter-spacing:-.01em;padding-left:28px;border-left:1px solid rgba(255,255,255,.14);line-height:32px}
+#top .cls span{font-size:20px;font-weight:600;color:var(--mint)}
 #top .sp{flex:1}
 .chipS{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:18px;background:var(--msf);color:var(--mintT);font-weight:700;font-size:15px}
 .chipS i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
@@ -114,7 +115,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="glow"></div>
   <div id="top">
     <div class="logo">NOMA GYM<span>코치 · 소라</span></div>
-    <div class="cls" id="clsLine">19:00 · 12분 AMRAP 덤벨 · 서울 본점 + 도쿄 원격</div>
+    <div class="cls" id="clsLine"><span>19:00</span>12분 AMRAP 덤벨</div>
     <div class="sp"></div>
     <div class="chipS" id="stChip"><i></i><span>수업 준비</span></div>
     <button class="ghost" id="qrBtn">회원 앱 QR</button>
@@ -197,7 +198,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=7"></script>
+<script src="common.js?v=8"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -324,7 +325,7 @@ function chipText(s){const gs=guestsOf(s);if(s.stage!=='idle'||!gs.length)return
 function render(){if(!S)return;const s=S;buildM(s);
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===VIEW[s.stage]));
  $('stChip').className='chipS'+(s.stage==='live'?' live':'');$('stChip').lastChild.textContent=chipText(s);
- const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').textContent=`${bk.time} · ${bk.cls} · 서울 본점 + 도쿄 원격`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
+ const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').innerHTML=`<span>${bk.time}</span>${bk.cls}`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
  if(VIEW[s.stage]==='vPrep')renderPrep(s);
  if(s.stage==='live')renderLive(s);
  if(VIEW[s.stage]==='vEnd')renderEnd(s);
