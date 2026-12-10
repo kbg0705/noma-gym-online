@@ -92,6 +92,12 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 /* 결과 */
 textarea{width:100%;height:96px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--t);font:500 17px/1.6 "Pretendard Variable",sans-serif;padding:16px 18px;resize:none;outline:none}
 textarea:focus{border-color:rgba(71,224,212,.6)}
+.ico{display:inline-flex;width:20px;height:20px;margin-left:2px;flex:none}.ico svg{width:100%;height:100%}
+.ico.star{color:#FFD15C;filter:drop-shadow(0 0 6px rgba(255,209,92,.45))}
+.ico.fire{color:#FF7A45;filter:drop-shadow(0 0 6px rgba(255,122,69,.5))}
+.ailb{display:flex;align-items:center;gap:6px;font-size:15px;color:#8FECE3;font-weight:700;margin-top:14px}
+.ailb .spark{display:inline-flex;width:20px;height:20px;color:#8FECE3;animation:spk 2.4s ease-in-out infinite}.ailb .spark svg{width:100%;height:100%}
+@keyframes spk{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12);filter:drop-shadow(0 0 6px rgba(71,224,212,.7))}}
 .sug{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .sug button{text-align:left;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--t2);font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #autoSum .mrow{padding:7px 0;font-size:15px}
@@ -177,7 +183,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
         <div class="panel" style="flex:1;display:flex;flex-direction:column" id="repPanel">
           <div class="pp"><img src="img/p_jh.png"><div><b>정현 리포트</b><span>도쿄 원격 · 자동 요약에 코치 코멘트를 더해요</span></div></div>
           <div id="autoSum" style="margin-top:16px"></div>
-          <div style="font-size:15px;color:var(--sub);font-weight:600;margin-top:14px">AI 추천 코멘트</div>
+          <div class="ailb" id="aiLb"><span class="spark"></span>AI 추천 코멘트</div>
           <div class="sug" id="sug"></div>
           <textarea id="comment" placeholder="정현님에게 남길 코멘트"></textarea>
           <div style="flex:1"></div>
@@ -191,7 +197,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -282,15 +288,23 @@ const QUICK=['왼팔을 조금 더 높이','좋아요, 그대로!','호흡 천�
 $('qm').innerHTML=QUICK.map(q=>`<button data-q="${q}">${q}</button>`).join('');
 
 /* ---------- 결과 ---------- */
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.38L12 17.05l-5.69 3.18 1.27-6.38-4.78-4.4 6.45-.75z" fill="currentColor"/></svg>';
+const FIRE='<svg viewBox="0 0 24 24"><path d="M12.6 2.5c.4 2.9-1 4.6-2.4 6.2-1.3 1.5-2.7 3-2.7 5.6a4.5 4.5 0 0 0 9 0c0-1.3-.4-2.4-1-3.3.9 2.4-.3 3.9-1.5 3.9-1.1 0-1.8-.9-1.6-2.2.3-2.1 2.5-3.4 2.4-6.6-.1-1.4-.9-2.6-2.2-3.6z" fill="currentColor"/><path d="M12 21.5c-3.6 0-6.5-2.8-6.5-6.4 0-2.3 1-3.9 2-5.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>';
+const SPARK='<svg viewBox="0 0 24 24"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z" fill="currentColor"/><path d="M18 13l.85 2.15L21 16l-2.15.85L18 19l-.85-2.15L15 16l2.15-.85z" fill="currentColor" opacity=".8"/><path d="M17.5 2.5l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="currentColor" opacity=".65"/></svg>';
+document.addEventListener('DOMContentLoaded',()=>{const e=document.querySelector('#aiLb .spark');if(e)e.innerHTML=SPARK;});if(document.readyState!=='loading'){const e=document.querySelector('#aiLb .spark');if(e)e.innerHTML=SPARK;}
 function stats(s){const bo=s.booth||{};const reps=Object.values(bo.reps||{}).reduce((a,b)=>a+b,0),good=Object.values(bo.good||{}).reduce((a,b)=>a+b,0);
  const ex=['press','lateral','curl'].map(k=>({k,name:EXN[k],reps:(bo.reps||{})[k]||0,good:(bo.good||{})[k]||0}));
  const errs=Object.entries(bo.errs||{}).sort((a,b)=>b[1]-a[1]);return {reps,good,ex,errs,hr:Math.round((bo.hrAvg||136))};}
 function renderEnd(s){
  const st=stats(s);$('endHs').textContent=`${s.booking?.date||'11월 9일 월요일'} · ${s.booking?.time||'19:00'} · 코멘트가 필요한 회원에게 리포트를 보내요`;
  $('kGoodR').innerHTML=(st.reps?Math.round(st.good/st.reps*100):82)+'<small>%</small>';
- $('endT').innerHTML=`<tr><th>회원</th><th>참여</th><th>완주</th><th>평균 심박</th><th>좋은 자세</th><th>리포트</th></tr>`+M.map((m,i)=>{const me=m.me;const gr=me?(st.reps?Math.round(st.good/st.reps*100):0):[0,86,90,84,78,64,88,92,85,81,87][i];
-  const need=me||m.n==='민서';const sent=me&&['sent','done'].includes(s.stage);const gdone=me&&(m.gid?gv(s,m.gid).gstage==='done':s.stage==='done');
-  return `<tr class="${me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(gdone?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
+ const rows=M.map((m,i)=>{const me=m.me;const gr=me?(st.reps?Math.round(st.good/st.reps*100):0):[0,86,90,84,78,64,88,92,85,81,87][i];return {m,i,me,gr,need:!!(me||m.n==='민서')};});
+ // 코칭이 필요한(받은) 사람은 맨 위, 나머지는 좋은 자세가 낮은 순 → 잘한 사람이 맨 아래
+ rows.sort((a,b)=>(b.need-a.need)||(a.need&&b.need?(b.me?1:0)-(a.me?1:0):a.gr-b.gr));
+ const starMin=rows.filter(r=>!r.need).map(r=>r.gr).sort((a,b)=>b-a)[2]||100;
+ $('endT').innerHTML=`<tr><th>회원</th><th>참여</th><th>완주</th><th>평균 심박</th><th>좋은 자세</th><th>리포트</th></tr>`+rows.map(({m,me,gr,need})=>{
+  const badge=need?`<span class="ico fire" title="코칭 받은 회원">${FIRE}</span>`:(gr>=starMin?`<span class="ico star" title="오늘 잘한 회원">${STAR}</span>`:'');const sent=me&&['sent','done'].includes(s.stage);const gdone=me&&(m.gid?gv(s,m.gid).gstage==='done':s.stage==='done');
+  return `<tr class="${me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}${badge}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(gdone?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
  const top=st.errs[0];
  $('autoSum').innerHTML=`<div class="mrow"><span class="k">총 횟수 · 좋은 자세</span><span class="v">${st.reps}회 · ${st.good}회</span></div>${st.ex.map(e=>`<div class="mrow"><span class="k">${e.name}</span><span class="v">${e.reps}회 (좋은 자세 ${e.good})</span></div>`).join('')}<div class="mrow"><span class="k">가장 많이 짚은 곳</span><span class="v">${top?`${top[0]} ${top[1]}번`:'없음'}</span></div>`;
  const sug=[
