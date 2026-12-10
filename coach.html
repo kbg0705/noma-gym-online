@@ -151,6 +151,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 .sug button{text-align:left;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--t2);font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #autoSum .mrow{padding:7px 0;font-size:15px}
 .sug button:hover{border-color:rgba(71,224,212,.5)}
+.sug button.on{border-color:#47E0D4;color:#47E0D4;background:rgba(71,224,212,.08)}
 #qr{position:absolute;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:50}
 #qr.on{display:flex}
 #qr .box{background:#fff;border-radius:24px;padding:32px;text-align:center;color:#111}
@@ -382,7 +383,7 @@ function renderEnd(s){
  if(!R.me){
   $('autoSum').innerHTML=`<div class="mrow"><span class="k">완주</span><span class="v">완주 · 12분 AMRAP</span></div><div class="mrow"><span class="k">평균 심박</span><span class="v">${RM.hr+6} bpm</span></div><div class="mrow"><span class="k">좋은 자세</span><span class="v">${R.gr}%</span></div><div class="mrow"><span class="k">오늘 메모</span><span class="v">${RM.memo||'좋음'}</span></div>`;
   const vs=[`${RN}님, 오늘 끝까지 리듬을 잘 지켰어요. 다음 수업에서도 지금처럼 가요!`,R.gr>=88?`좋은 자세 ${R.gr}%, 오늘 반에서 손꼽히게 깔끔했어요. 무게를 한 단계 올려봐도 좋아요.`:`마지막 라운드에서 자세가 조금 흐트러졌어요. 다음엔 횟수보다 자세를 먼저 챙겨봐요.`,`오늘 반 분위기를 같이 끌어줘서 고마워요. 목요일 19:00에 또 봐요!`];
-  $('sug').innerHTML=vs.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
+  $('sug').innerHTML=vs.map(t=>`<button data-sug="${encodeURIComponent(t)}"${$('comment').value.includes(t)?' class="on"':''}>${t}</button>`).join('');
   $('repState').innerHTML=SENTV.has(RN)?`<b>전송됨</b> · ${RN}님 폰에 도착했어요`:'';
   $('sendBtn').disabled=!$('comment').value.trim();$('sendBtn').textContent='보내기';return;}
  const top=st.errs[0];
@@ -391,7 +392,7 @@ function renderEnd(s){
   `출장 중인데도 끝까지 함께해줘서 고마워요. ${top?`오늘은 '${top[0]}'가 ${top[1]}번 나왔는데, 다음엔 거울 보듯 양쪽을 맞춰봐요.`:'자세가 아주 안정적이었어요.'}`,
   `잠이 짧았던 날치고 페이스가 좋았어요. 다음 수업은 시작 무게를 원래대로 올려볼게요.`,
   `도쿄에서도 서울 반이랑 같은 리듬으로 움직였어요. 목요일 19:00 상체 수업에서 또 봐요!`];
- $('sug').innerHTML=sug.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
+ $('sug').innerHTML=sug.map(t=>`<button data-sug="${encodeURIComponent(t)}"${$('comment').value.includes(t)?' class="on"':''}>${t}</button>`).join('');
  const sent=['sent','done'].includes(s.stage);const sg=gv(s,SELG);const fb=sg.gstage==='done'||(!SELG&&s.stage==='done');
  $('repState').innerHTML=fb?`<b>확인함</b> · "${(sg.feedback||s.feedback||'').replace(/[<>&]/g,'')}"`:sent?`<b>전송됨</b> · ${RN}님 폰에 도착했어요`:'';
  $('sendBtn').disabled=!$('comment').value.trim();$('sendBtn').textContent='보내기';
@@ -421,7 +422,7 @@ setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},10
 // 수업 중 현장 카메라: 8초마다 다른 카메라로 바꾸고, 경과 시간을 같이 보여줘요
 setInterval(()=>{const im=[...document.querySelectorAll('#cam img')];const i=im.findIndex(x=>x.classList.contains('on'));im.forEach((x,k)=>x.classList.toggle('on',k===(i+1)%im.length));$('camLb').textContent=`서울 본점 · 박스 카메라 ${(i+1)%im.length+1}`;},8000);
 setInterval(()=>{const k=$('kTime');if(k&&$('camT'))$('camT').textContent=k.textContent;},1000);
-document.addEventListener('input',e=>{if(e.target.id==='comment')$('sendBtn').disabled=!e.target.value.trim();});
+document.addEventListener('input',e=>{if(e.target.id==='comment'){$('sendBtn').disabled=!e.target.value.trim();document.querySelectorAll('[data-sug]').forEach(b=>b.classList.toggle('on',e.target.value.includes(decodeURIComponent(b.dataset.sug))));}});
 $('sentPop').addEventListener('click',async e=>{
  if(e.target.id==='popNew'){$('sentPop').classList.remove('on');alertShown=false;REP=null;SENTV.clear();$('comment').value='';await NOMA.reset();return;}
  if(e.target.id==='popMore'||e.target.id==='sentPop'){$('sentPop').classList.remove('on');}});
@@ -434,7 +435,11 @@ document.addEventListener('click',async e=>{
  if(t.id==='closeFocus'){$('focus').classList.remove('on');NOMA.patch({focus:false});}
  if(t.dataset&&t.dataset.q){t.classList.add('sent');setTimeout(()=>t.classList.remove('sent'),800);NOMA.push('coachMsgs',SELG?{text:t.dataset.q,t:Date.now(),to:SELG}:{text:t.dataset.q,t:Date.now()});}
  if(t.id==='endBtn'){await NOMA.patch({stage:'ended',focus:false});}
- if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);$('sendBtn').disabled=false;}
+ if(t.dataset&&t.dataset.sug){ // 추천 문장은 덮어쓰지 않고 이어 붙여요. 이미 넣은 문장을 다시 누르면 빼요
+  const cm=$('comment'),x=decodeURIComponent(t.dataset.sug),v=cm.value;
+  if(v.includes(x)){cm.value=v.replace(x,'').replace(/[ \t]{2,}/g,' ').replace(/\n{2,}/g,'\n').trim();t.classList.remove('on');}
+  else{cm.value=v.trim()?v.replace(/\s+$/,'')+' '+x:x;t.classList.add('on');}
+  cm.focus();cm.setSelectionRange(cm.value.length,cm.value.length);$('sendBtn').disabled=!cm.value.trim();}
  if(t.id==='sendBtn'){const c=$('comment').value.trim();if(!c)return;const R=M.find(m=>repKey(m)===REP)||M[0];
   const pop=()=>{$('sentTit').textContent='전송 완료';$('sentSub').innerHTML=`${R.n}님 폰으로 리포트를 보냈어요`;$('sentPop').classList.add('on');$('comment').value='';$('sendBtn').disabled=true;};
   if(!R.me){SENTV.add(R.n);pop();render();return;}
