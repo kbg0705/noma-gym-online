@@ -406,7 +406,8 @@ function newStats(){stats={};EXORDER.forEach(k=>stats[k]={reps:0,good:0,errs:{}}
 newStats();
 const TIP={tilt:'양손 높이를 맞춰서 움직여요',low:'팔꿈치가 다 펴질 때까지 밀어 올려요',wrist:'팔뚝이 바닥과 수직이 되게',high:'팔은 어깨 높이에서 멈춰요',bent:'팔꿈치는 살짝만 굽혀요',elbow:'팔꿈치를 옆구리에 붙이고 움직여요',partial:'손이 어깨에 닿을 만큼 말아 올려요'};
 function flag(key,label,voice){if(!st.flags[key]){st.flags[key]=1;const e=stats[cur.k].errs;e[label]=(e[label]||0)+1;blog.push({text:EX[cur.k].name+' · '+label,bad:1,at:clk()});sync({last:{label,t:Date.now()}});}show(label,TIP[key]||'',true,1500);say(voice);}
-function rep(){const s=stats[cur.k];s.reps++;const bad=Object.keys(st.flags).length>0;if(!bad)s.good++;
+const REPT=[];
+function rep(){REPT.push(performance.now());const s=stats[cur.k];s.reps++;const bad=Object.keys(st.flags).length>0;if(!bad)s.good++;
   $('cn').textContent=s.reps;$('gn').textContent=s.good;$('flash').className='on';setTimeout(()=>$('flash').className='',260);
   if(!bad){const g=[['좋아요, 그대로','이 속도 그대로 가요'],['완벽해요','양팔이 똑같이 잘 움직여요'],['잘하고 있어요','호흡도 같이 가져가요']][s.reps%3];show(g[0],g[1],false,1200);say(s.reps+'회');}
   else say(s.reps+'회');blog.push({text:EX[cur.k].name+' '+s.reps+'회'+(bad?'':' · 좋은 자세'),bad:0,at:clk()});sync({});st.flags={};}
@@ -575,7 +576,14 @@ function distCheck(lm,now){const on=['intro','wait'].includes(mode);$('dist').cl
 let CONNECTED=false,blog=[],hrSum=0,hrN=0,LIVE0=Date.now();
 const clk=()=>{const s=Math.max(0,Math.floor((Date.now()-LIVE0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function sync(extra){if(!CONNECTED||!window.NOMA)return;const reps={},good={},errs={};EXORDER.forEach(k=>{reps[k]=stats[k].reps;good[k]=stats[k].good;Object.entries(stats[k].errs).forEach(([l,n])=>errs[l]=(errs[l]||0)+n);});NOMA.patch({booth:{reps,good,errs,log:blog.slice(-20),...extra}});}
-setInterval(()=>{if(!CONNECTED||!['run','count','wait'].includes(mode))return;const el=(Date.now()-LIVE0)/1000;const hr=Math.round(112+Math.min(40,el/3)+6*Math.sin(el/2)+Math.random()*4);hrSum+=hr;hrN++;NOMA.patch({booth:{hr}});},2000);
+// 심박: 동작 속도·쉬는 시간·피로에 따라 실제처럼 천천히 오르내려요 (1초마다 코치·회원 화면으로)
+let HR=82;
+setInterval(()=>{if(!CONNECTED||!['run','count','wait'].includes(mode))return;const now=performance.now(),el=(Date.now()-LIVE0)/1000;
+ while(REPT.length&&now-REPT[0]>12000)REPT.shift();const pace=Math.min(1,REPT.length/7);
+ const rest=cur&&cur.k==='rest';
+ const target=mode!=='run'?96:rest?108:122+30*pace+Math.min(12,el/12);
+ HR+=Math.max(-3.5,Math.min(3.5,(target-HR)*.14+(Math.random()-.5)*2.4));
+ const hr=Math.round(HR);hrSum+=hr;hrN++;NOMA.patch({booth:{hr,hrT:Date.now(),hrAvg:Math.round(hrSum/hrN)}});},1000);
 const INTRO={idle:['QR을 찍고 시작해요','폰으로 오늘 수업을 예약하면 이 화면이 같이 움직여요'],arrived:['폰에서 수업을 골라 주세요','예약하면 코치 화면에도 바로 보여요'],reserved:['예약 완료!','폰에서 컨디션과 응원 설정을 확인해 주세요'],prepared:['준비 끝','폰에서 입장하면 곧 시작해요'],waiting:['입장 완료 · 화면 앞에 서 주세요','코치가 수업을 시작하면 바로 시작돼요']};
 function setIntro(s){s={...s,stage:NOMA.agg(s)};const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>동작을 실시간으로 보고 자세를 바로잡아 드릴게요.';$('intro').classList.toggle('booked',!['idle','arrived'].includes(s.stage));
   $('wt').textContent=s.stage==='waiting'?'소라 코치가 수업을 시작하길 기다리는 중':'정현님을 기다리는 중';$('qrBox').style.display=['idle','arrived'].includes(s.stage)?'block':'none';}

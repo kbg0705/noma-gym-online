@@ -502,6 +502,12 @@ NOMA.connect((s,prev)=>{$('off').style.display='none';S=s;
  render();});
 setTimeout(()=>{if(QS.get('focus')&&S&&S.stage==='live'){$('focus').style.transition='none';$('focus').classList.add('on');$('alert').classList.remove('on');}if(QS.get('sug')!==null){const b=document.querySelectorAll('[data-sug]')[+QS.get('sug')];if(b)$('comment').value=decodeURIComponent(b.dataset.sug);}},300);
 setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},1000);
+// 부스가 안 켜져 있어도 도쿄 회원 심박이 실제처럼 오르내리게: 부스 값이 5초 넘게 안 오면 코치 화면이 대신 만들어 보내요
+let CHR=84;
+setInterval(()=>{if(!S||S.stage!=='live')return;const bo=S.booth||{};if(bo.hrT&&Date.now()-bo.hrT<5000){CHR=bo.hr||CHR;return;}
+ const el=(Date.now()-(S.liveStart||Date.now()))/1000,ph=(el%40)/40; // 40초마다 힘든 구간·숨 고르는 구간
+ const target=(ph<.75?132+14*Math.sin(ph/.75*Math.PI):112)+Math.min(14,el/15);
+ CHR+=Math.max(-3,Math.min(3,(target-CHR)*.15+(Math.random()-.5)*2.4));NOMA.patch({booth:{hr:Math.round(CHR)}});},1500);
 
 // 수업 중 현장 카메라: 8초마다 다른 카메라로 바꾸고, 경과 시간을 같이 보여줘요
 setInterval(()=>{const im=[...document.querySelectorAll('#cam img')];const i=im.findIndex(x=>x.classList.contains('on'));im.forEach((x,k)=>x.classList.toggle('on',k===(i+1)%im.length));$('camLb').textContent=`서울 짐 · 박스 카메라 ${(i+1)%im.length+1}`;},8000);

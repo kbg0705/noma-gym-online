@@ -74,6 +74,8 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
 .toast small{position:absolute;right:16px;top:14px;font-size:12px;color:var(--sub)}
 .coachmsg{position:absolute;left:16px;right:16px;bottom:110px;background:var(--msf);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;z-index:40;opacity:0;transform:translateY(20px);transition:.35s}
 .coachmsg.on{opacity:1;transform:none}
+.hb{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:middle;background:#FF6B62;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.2 4.3 2.4.8-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z%27/%3E%3C/svg%3E") center/contain no-repeat;animation:hbt 1s infinite}
+@keyframes hbt{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.35)}}
 .coachmsg .vw{display:none;align-items:center;gap:3px;height:26px;flex:none}
 .coachmsg .vw i{width:3px;border-radius:2px;background:var(--mint);height:6px;animation:vw .9s ease-in-out infinite}
 .coachmsg .vw i:nth-child(2){animation-delay:.1s}.coachmsg .vw i:nth-child(3){animation-delay:.25s}.coachmsg .vw i:nth-child(4){animation-delay:.05s}.coachmsg .vw i:nth-child(5){animation-delay:.3s}.coachmsg .vw i:nth-child(6){animation-delay:.15s}.coachmsg .vw i:nth-child(7){animation-delay:.2s}
@@ -275,7 +277,7 @@ const V={
   return `<div class="nav"><span class="live" style="margin-left:8px"><i></i>LIVE</span><span class="sp"></span><span id="lt" style="font-variant-numeric:tabular-nums;font-size:16px;margin-right:12px">0:00</span></div><div class="body fade">
   <div class="ey">소라 코치 · 서울 짐과 연결됨</div><h1>앞 화면을 보면서<br>따라 해요</h1>
   <div class="card m" style="margin-top:22px"><div class="sub" style="font-size:13px">지금 동작</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:22px;font-weight:700">${cur}</span><span class="big" style="font-size:34px">${reps}<small style="font-size:16px;color:var(--sub);font-weight:600"> 회</small></span></div></div>
-  <div class="stats"><div><b id="hr">${bo.hr||128}</b><span>심박 bpm</span></div><div><b>${Object.values(bo.good||{}).reduce((a,b)=>a+b,0)}</b><span>좋은 자세</span></div><div><b>${S.cheer.mode}</b><span>응원</span></div></div>
+  <div class="stats"><div><b id="hr"><i class="hb" style="animation-duration:${(60/(bo.hr||128)).toFixed(2)}s"></i>${bo.hr||128}</b><span>심박 bpm</span></div><div><b>${Object.values(bo.good||{}).reduce((a,b)=>a+b,0)}</b><span>좋은 자세</span></div><div><b>${S.cheer.mode}</b><span>응원</span></div></div>
   ${bo.last&&Date.now()-bo.last.t<6000?`<div class="card" style="margin-top:18px;background:#2a1a19"><div style="color:#ff8a80;font-weight:700">${bo.last.label}</div><div class="sub" style="font-size:13px;margin-top:2px">앞 화면에서 고칠 곳을 표시했어요</div></div>`:''}
  </div>`;},
  ended(){return `<div class="center fade"><div class="ok">${IC.check}</div><h1>수고했어요!</h1><p class="sub" style="margin-top:10px">소라 코치가 오늘 리포트를<br>정리하고 있어요</p><div class="pulse" style="width:70px;height:70px;margin-top:28px"><i style="width:22px;height:22px"></i></div></div>`;},
