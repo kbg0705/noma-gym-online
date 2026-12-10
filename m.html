@@ -146,7 +146,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="snack" id="snack"></div>
   <div class="off" id="off">연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id);
 const IC={
@@ -320,7 +320,7 @@ function render(){if(!S)return;$('view').innerHTML=(V[scr]||V.idle)()+(TABBED[sc
 
 /* ---------- 버튼 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='nmIn'){const b=document.querySelector('[data-act="join"]');if(b)b.click();}});
-NOMA.nameSwap(document.getElementById('view'));
+if(NOMA.nameSwap)NOMA.nameSwap(document.getElementById("view"));
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-act],[data-go],[data-end],[data-body],[data-mood],[data-mode],[data-tg],[data-feel],[data-tab],[data-cseg],[data-thx],[data-q]');if(!t){if(e.target.id==='sbg')closeSheet();return;}
  const d=t.dataset;

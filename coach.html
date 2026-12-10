@@ -191,7 +191,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -325,7 +325,7 @@ document.addEventListener('click',async e=>{
 // QR
 function makeQR(){if(!S||!window.QRCode)return;const url=NOMA.url(S)+'/m';$('qrImg').innerHTML='';new QRCode($('qrImg'),{text:url,width:320,height:320});$('qrUrl').textContent=url;}
 const qrWait=setInterval(()=>{if(S&&window.QRCode){makeQR();clearInterval(qrWait);}},300);
-if(window.NOMA)NOMA.nameSwap(document.getElementById('stage'));
+if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.getElementById('stage'));
 </script>
 </body>
 </html>
