@@ -171,7 +171,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
     <canvas id="cv" width="1344" height="1080"></canvas>
     <div id="dim"></div>
     <div id="flash"></div>
-    <div id="hd"><div class="live"><i></i>LIVE</div><div>노마짐 서울 · 체험 존</div></div>
+    <div id="hd"><div class="live"><i></i>LIVE</div><div>서울 짐 · 체험 존</div></div>
     <div id="count"><div class="n" id="cn">0</div><div class="lab" id="cl">숄더 프레스 횟수</div></div>
     <div id="gauge"><span class="tl" id="gt">팔 높이</span><i id="gp"></i><div class="goal"></div><span class="gl">목표</span></div>
     <div id="coachV"><img src="../img/p_sr.png" alt=""><div><b id="cvB">소라 코치 · 말하는 중</b><p id="cvT"></p></div><span class="vw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -584,11 +584,11 @@ if(window.NOMA)NOMA.connect((s,prev)=>{CONNECTED=true;
   if(!qrMade&&window.QRCode){qrMade=true;new QRCode($('qrImg'),{text:NOMA.url(s)+'/m',width:260,height:260});}
   setIntro(s);
   // 코치 말하기 채널
-  {const tk=s.talk||{},cv=$('coachV');
-   if(tk.on){clearTimeout(cvTimer);cv.className='on talking';$('cvB').textContent='소라 코치 · 말하는 중';$('cvT').textContent=tk.text?'“'+tk.text+'”':'코치 목소리가 연결됐어요…';}
+  {const tk=s.talk||{},cv=$('coachV'),vT=x=>x&&typeof x.to==='string'&&x.to.startsWith('v:');
+   if(tk.on&&!vT(tk)){clearTimeout(cvTimer);cv.className='on talking';$('cvB').textContent='소라 코치 · 말하는 중';$('cvT').textContent=tk.text?'“'+tk.text+'”':'코치 목소리가 연결됐어요…';}
    else if(cv.classList.contains('talking')){cv.classList.remove('talking');cvTimer=setTimeout(()=>cv.classList.remove('on'),2500);}
    const n=(s.coachMsgs||[]).length,pn=prev?(prev.coachMsgs||[]).length:n;
-   if(n>pn){const m=s.coachMsgs[n-1];clearTimeout(cvTimer);cv.className='on'+(m.voice?' playing':'');$('cvB').textContent=m.voice?'소라 코치 · 음성':'소라 코치';$('cvT').textContent=m.text;say(m.text,true);cvTimer=setTimeout(()=>cv.classList.remove('on','playing'),8000);}}
+   if(n>pn&&!vT(s.coachMsgs[n-1])){const m=s.coachMsgs[n-1];clearTimeout(cvTimer);cv.className='on'+(m.voice?' playing':'');$('cvB').textContent=m.voice?'소라 코치 · 음성':'소라 코치';$('cvT').textContent=m.text;say(m.text,true);cvTimer=setTimeout(()=>cv.classList.remove('on','playing'),8000);}}
   if(s.stage==='live'&&(!prev||prev.stage!=='live')){LIVE0=s.liveStart||Date.now();blog=[];hrSum=0;hrN=0;if(mode==='done')toIntro();if(mode==='intro')begin();}
   if(s.stage==='ended'&&prev&&prev.stage==='live'&&['run','count','wait'].includes(mode)){finish();}
   if(s.stage==='idle'&&prev&&prev.stage!=='idle'){toIntro();newStats();blog=[];}

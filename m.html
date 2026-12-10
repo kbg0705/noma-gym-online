@@ -155,7 +155,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="coachmsg" id="cmsg"><img class="av" src="img/p_sr.png"><div style="flex:1;min-width:0"><b id="cmsgB">소라 코치</b><p id="cmsgT"></p></div><span class="vw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   <div class="sheetbg" id="sbg"></div>
   <div class="sheet" id="sheet"><div class="grab"></div>
-    <div style="display:flex;gap:12px;align-items:center"><img class="av" src="img/p_jy.png" style="width:44px;height:44px"><div><b style="font-size:18px">지윤님에게 응원 남기기</b><div class="sub" style="font-size:13px">서울 현장 · 5라운드 완주</div></div></div>
+    <div style="display:flex;gap:12px;align-items:center"><img class="av" src="img/p_jy.png" style="width:44px;height:44px"><div><b style="font-size:18px">지윤님에게 응원 남기기</b><div class="sub" style="font-size:13px">서울 짐 · 5라운드 완주</div></div></div>
     <div style="font-size:14px;font-weight:700;color:var(--t2);margin:22px 0 10px">바로 보내기</div>
     <div class="chips" id="qchips"></div>
     <div style="font-size:14px;font-weight:700;color:var(--t2);margin-top:20px">직접 쓰기</div>
@@ -169,7 +169,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
 <style>.nx{display:flex;flex-direction:column;gap:8px}.nx .r{display:flex;align-items:baseline;gap:12px}.nx .r span{width:44px;flex:none;font-size:13px;color:var(--t3,#8a8f98)}.nx .r b{font-size:15px;font-weight:600}.nx .r.cls b{font-size:18px;font-weight:700}.nx .ft{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--t2,#b5bac2)}.nx .loc{padding:2px 8px;border-radius:999px;border:1px solid rgba(71,224,212,.4);color:#47E0D4;font-size:12px;font-weight:600}</style>
 <script src="common.js?v=21"></script>
 <script>
-const NEXTC=()=>`<div class="nx"><div class="r"><span>코치</span><b>소라</b></div><div class="r"><span>날짜</span><b>목 11/12 19:00</b></div><div class="r cls"><span>클래스</span><b>상체 집중</b></div><div class="ft"><span class="loc">도쿄</span>지윤님도 예약했어요</div></div>`;
+const NEXTC=()=>`<div class="nx"><div class="r"><span>코치</span><b>소라</b></div><div class="r"><span>날짜</span><b>목 11/12 19:00</b></div><div class="r cls"><span>클래스</span><b>상체 집중</b></div><div class="ft"><span class="loc">도쿄 짐</span>지윤님도 예약했어요</div></div>`;
 const $=id=>document.getElementById(id);
 const IC={
  back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
@@ -220,20 +220,20 @@ const V={
  </div>`+foot(btn('입장하기','join'));},
  arrive(){const sl=SLOTS[endPick];return nav('')+`<div class="body fade">
   <div class="ey">11월 9일 월요일 · 오후 4:12</div><h1>정현님,<br>지금 도쿄에 계시네요</h1>
-  <div class="card" style="margin-top:20px;display:flex;gap:10px;align-items:center">${IC.pin}<div><div style="font-weight:700;font-size:15px">노마짐 도쿄 원격 존 · 신주쿠</div><div class="sub" style="font-size:13px">지금 위치에서 걸어서 6분</div></div></div>
+  <div class="card" style="margin-top:20px;display:flex;gap:10px;align-items:center">${IC.pin}<div><div style="font-weight:700;font-size:15px">도쿄 짐 · 신주쿠</div><div class="sub" style="font-size:13px">지금 위치에서 걸어서 6분</div></div></div>
   <h3>오늘 일정은 언제 끝나요?</h3>
   <div class="chips">${Object.keys(SLOTS).map(k=>`<button class="chip${k===endPick?' on':''}" data-end="${k}">${k}</button>`).join('')}</div>
   <h3>그럼 이 수업 어때요?</h3>
   <div class="card m"><div style="display:flex;align-items:baseline;gap:12px"><span class="big" style="font-size:32px">${sl.time}</span><span class="badge">서울 반과 같이</span></div>
    <div style="font-size:16px;font-weight:700;margin-top:8px">${sl.cls}</div>
-   <div class="sub" style="font-size:13px;margin-top:4px">서울 본점 수업을 도쿄 원격 존 3번 룸에서 들어요 · 남은 자리 2석</div></div>
+   <div class="sub" style="font-size:13px;margin-top:4px">서울 짐 수업을 도쿄 짐 3번 룸에서 들어요 · 남은 자리 2석</div></div>
   <div class="ai">${IC.ai}<span>평소 다니던 서울 07:30 반 사람들도 이 수업을 많이 들어요</span></div>
  </div>`+foot(btn(`${sl.time} 예약할게요`,'reserve'));},
  reserved(){const b=S.booking||{};return `<div class="center fade"><div class="ok">${IC.check}</div><h1>예약 완료!<br>${b.time}에 뵐게요</h1><p class="sub" style="margin-top:10px">소라 코치에게 오늘 컨디션과 응원 설정을 함께 전했어요</p>
   <div class="card" style="width:100%;margin-top:28px;text-align:left;padding:4px 18px">
    <div class="row"><span class="k">수업</span><span class="v">${b.time} · ${b.cls}</span></div>
    <div class="row"><span class="k">장소</span><span class="v">${b.place}</span></div>
-   <div class="row"><span class="k">함께하는 반</span><span class="v">서울 9명 · 도쿄 2명</span></div></div>
+   <div class="row"><span class="k">함께하는 반</span><span class="v">서울 짐 9명 · 도쿄 짐 2명</span></div></div>
   <p class="sub" style="font-size:13px;margin-top:16px">수업 30분 전에 알려드릴게요</p></div>`+foot(btn('확인','toPrepare'));},
  prepare(){const c=S.condition,h=S.cheer;return nav('수업 준비')+`<div class="body fade">
   <div class="ey">${S.booking?.time||'19:00'} 수업 · 소라 코치</div><h1>운동 전에<br>오늘 설정을 확인해요</h1>
@@ -264,23 +264,23 @@ const V={
   <div class="ey">${esc(S.booking?.date||'오늘')}</div><h1>수업 중 응원,<br>어떻게 받을까요?</h1>
   <div class="opts" style="margin-top:24px">${[['조용히','quiet'],['함께','team'],['받지 않기','none']].map(([o,i])=>`<button class="opt${d.mode===o?' on':''}" data-mode="${o}">${IC[i]}${o}</button>`).join('')}</div>
   ${d.mode!=='받지 않기'?`<h3 style="margin-top:32px">누가 보낼 수 있나요</h3>
-   <div class="row"><div><div style="font-weight:600">같은 반 현장 회원</div><div class="sub" style="font-size:13px">서울 9명</div></div><button class="tg${d.local?' on':''}" data-tg="local"></button></div>
-   <div class="row"><div><div style="font-weight:600">같은 반 원격 회원</div><div class="sub" style="font-size:13px">도쿄 1명</div></div><button class="tg${d.remote?' on':''}" data-tg="remote"></button></div>`:''}
+   <div class="row"><div><div style="font-weight:600">같은 반 현장 회원</div><div class="sub" style="font-size:13px">서울 짐 9명</div></div><button class="tg${d.local?' on':''}" data-tg="local"></button></div>
+   <div class="row"><div><div style="font-weight:600">같은 반 원격 회원</div><div class="sub" style="font-size:13px">도쿄 짐 1명</div></div><button class="tg${d.remote?' on':''}" data-tg="remote"></button></div>`:''}
  </div>`+foot(btn('확인','saveEdit'));},
  ready(){const b=S.booking||{};return nav('')+`<div class="center fade"><div class="ok">${IC.check}</div><h1>준비 끝!</h1><p class="sub" style="margin-top:10px">${b.time} · ${b.place}<br>시간이 되면 입장해 주세요</p>
   ${S.changed.length?`<div class="card m" style="margin-top:24px;width:100%;text-align:left"><div class="sub" style="font-size:13px">코치에게 전달됨</div><div style="font-weight:700;margin-top:4px">${S.changed.join(' · ')} 변경</div></div>`:''}</div>`+foot(btn('입장할게요','enter'));},
- lobby(){return `<div class="center fade"><div class="pulse"><i></i></div><span class="live"><i></i>도쿄 원격 존 · 3번 룸</span><h1 style="margin-top:12px">입장했어요</h1><p class="sub" style="margin-top:10px">소라 코치가 수업을 시작하면<br>바로 시작돼요</p>
-  <div class="card" style="margin-top:28px;width:100%;display:flex;justify-content:space-around"><div><div class="big" style="font-size:28px">9</div><div class="sub" style="font-size:13px">서울 현장</div></div><div><div class="big" style="font-size:28px;color:var(--mintT)">2</div><div class="sub" style="font-size:13px">도쿄 원격</div></div></div></div>`;},
+ lobby(){return `<div class="center fade"><div class="pulse"><i></i></div><span class="live"><i></i>도쿄 짐 · 3번 룸</span><h1 style="margin-top:12px">입장했어요</h1><p class="sub" style="margin-top:10px">소라 코치가 수업을 시작하면<br>바로 시작돼요</p>
+  <div class="card" style="margin-top:28px;width:100%;display:flex;justify-content:space-around"><div><div class="big" style="font-size:28px">9</div><div class="sub" style="font-size:13px">서울 짐</div></div><div><div class="big" style="font-size:28px;color:var(--mintT)">2</div><div class="sub" style="font-size:13px">도쿄 짐</div></div></div></div>`;},
  live(){const bo=S.booth||{};const cur=bo.cur||'숄더 프레스';const reps=(bo.reps||{})[bo.curK||'press']||0;
   return `<div class="nav"><span class="live" style="margin-left:8px"><i></i>LIVE</span><span class="sp"></span><span id="lt" style="font-variant-numeric:tabular-nums;font-size:16px;margin-right:12px">0:00</span></div><div class="body fade">
-  <div class="ey">소라 코치 · 서울 본점과 연결됨</div><h1>앞 화면을 보면서<br>따라 해요</h1>
+  <div class="ey">소라 코치 · 서울 짐과 연결됨</div><h1>앞 화면을 보면서<br>따라 해요</h1>
   <div class="card m" style="margin-top:22px"><div class="sub" style="font-size:13px">지금 동작</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:22px;font-weight:700">${cur}</span><span class="big" style="font-size:34px">${reps}<small style="font-size:16px;color:var(--sub);font-weight:600"> 회</small></span></div></div>
   <div class="stats"><div><b id="hr">${bo.hr||128}</b><span>심박 bpm</span></div><div><b>${Object.values(bo.good||{}).reduce((a,b)=>a+b,0)}</b><span>좋은 자세</span></div><div><b>${S.cheer.mode}</b><span>응원</span></div></div>
   ${bo.last&&Date.now()-bo.last.t<6000?`<div class="card" style="margin-top:18px;background:#2a1a19"><div style="color:#ff8a80;font-weight:700">${bo.last.label}</div><div class="sub" style="font-size:13px;margin-top:2px">앞 화면에서 고칠 곳을 표시했어요</div></div>`:''}
  </div>`;},
  ended(){return `<div class="center fade"><div class="ok">${IC.check}</div><h1>수고했어요!</h1><p class="sub" style="margin-top:10px">소라 코치가 오늘 리포트를<br>정리하고 있어요</p><div class="pulse" style="width:70px;height:70px;margin-top:28px"><i style="width:22px;height:22px"></i></div></div>`;},
  report(){const r=S.report||{};const st=r.stats||{};return nav('오늘의 리포트','home')+`<div class="body fade">
-  <div class="ey">11월 9일 · ${S.booking?.time||'19:00'} · 도쿄 원격 존</div><h1>${r.title||'끝까지 완주했어요'}</h1>
+  <div class="ey">11월 9일 · ${S.booking?.time||'19:00'} · 도쿄 짐</div><h1>${r.title||'끝까지 완주했어요'}</h1>
   <div class="stats"><div><b>${st.reps??0}</b><span>총 횟수</span></div><div><b style="color:var(--mintT)">${st.good??0}</b><span>좋은 자세</span></div><div><b>${st.hr??132}</b><span>평균 심박</span></div></div>
   <h3>소라 코치의 한마디</h3>
   <div class="card m" style="display:flex;gap:12px"><img class="av" src="img/p_sr.png"><div><div style="font-weight:700;font-size:14px">소라 코치</div><p style="font-size:15px;line-height:1.55;margin-top:4px">${(r.comment||'').replace(/\n/g,'<br>')}</p></div></div>
@@ -304,10 +304,10 @@ const V={
  </div>`;},
  feed(){return cHead(0)+`<div class="body fade" style="padding-top:0">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:18px 0 16px;border-bottom:1px solid var(--sf2)"><div><div class="sub" style="font-size:13px">오늘 07:30 반 · 12분 AMRAP</div><div style="font-size:19px;font-weight:700;margin-top:4px">11명 모두 완주했어요</div></div><button data-go="wod" style="border:0;background:none;color:var(--mintT);font:700 14px 'Pretendard Variable'">WOD 보드 ›</button></div>
-  <div class="post"><div class="hd"><img class="av" src="img/p_jy.png" data-go="profile" style="cursor:pointer"><div style="flex:1"><b>지윤</b><span>서울 현장 · 12분 전</span></div></div>
+  <div class="post"><div class="hd"><img class="av" src="img/p_jy.png" data-go="profile" style="cursor:pointer"><div style="flex:1"><b>지윤</b><span>서울 짐 · 12분 전</span></div></div>
    <p>마지막 라운드, 정현님 응원 덕분에 끝까지 버텼어요</p><img class="photo" src="img/s2_finish.jpg">
    <div class="acts"><button class="${HI?'hi':''}" data-act="hi">${IC.hand}하이파이브 ${12+(HI?1:0)}</button><button data-act="openSheet">${IC.msg}응원 ${4+SENT.length}</button></div></div>
-  <div class="post" style="border-bottom:0"><div class="hd"><img class="av" src="img/p_jh.png"><div style="flex:1"><b>정현</b><span>도쿄 원격 존 · 30분 전</span></div></div>
+  <div class="post" style="border-bottom:0"><div class="hd"><img class="av" src="img/p_jh.png"><div style="flex:1"><b>정현</b><span>도쿄 짐 · 30분 전</span></div></div>
    <p>출장 중에도 같은 반이랑 완주. 다음 주엔 서울에서 봬요</p>
    <div class="rec"><div><b>${S.report?.stats?.reps??27}</b><span>횟수</span></div><div><b>17.5kg</b><span>덤벨</span></div><div><b>${S.report?.stats?.hr??152}</b><span>평균 심박</span></div></div></div>
  </div>`;},
@@ -334,12 +334,12 @@ const V={
   return nav('오늘의 WOD','feed')+`<div class="body fade"><div class="ey">11월 9일 · 07:30 반 · 소라 코치</div><h1>12분 AMRAP 덤벨</h1>
   <div style="display:flex;align-items:baseline;gap:8px;margin-top:16px"><span class="big" style="color:var(--mintT)">11명</span><b style="font-size:18px">모두 완주했어요</b></div>
   <div style="display:flex;height:8px;gap:4px;margin-top:12px"><i style="flex:9;background:var(--mint);border-radius:4px"></i><i style="flex:2;background:#3C8F88;border-radius:4px"></i></div>
-  <div class="sub" style="font-size:13px;margin-top:8px">서울 현장 9명 · 도쿄 원격 2명</div>
+  <div class="sub" style="font-size:13px;margin-top:8px">서울 짐 9명 · 도쿄 짐 2명</div>
   <div class="wrow" style="color:var(--mute);font-size:12px;margin-top:14px"><div class="n" style="font-weight:500">이름순</div><span>라운드</span><span>무게</span><span>응원</span></div>
-  ${R2.map(r=>`<div class="wrow${r[0]==='정현'?' me':''}"><div class="n">${r[5]?`<img class="av" src="${r[5]}" style="width:28px;height:28px">`:`<div class="ini" style="width:28px;height:28px;font-size:12px">${r[0][0]}</div>`}<span style="width:auto;text-align:left;${r[0]==='정현'?'color:var(--mintT)':''}">${r[0]}</span><small>${r[1]}</small></div><span>${r[2]}</span><span>${r[3]}</span><span>${IC.handS}${r[4]}</span></div>`).join('')}
+  ${R2.map(r=>`<div class="wrow${r[0]==='정현'?' me':''}"><div class="n">${r[5]?`<img class="av" src="${r[5]}" style="width:28px;height:28px">`:`<div class="ini" style="width:28px;height:28px;font-size:12px">${r[0][0]}</div>`}<span style="width:auto;text-align:left;${r[0]==='정현'?'color:var(--mintT)':''}">${r[0]}</span><small>${r[1]} 짐</small></div><span>${r[2]}</span><span>${r[3]}</span><span>${IC.handS}${r[4]}</span></div>`).join('')}
  </div>`;},
  profile(){return nav('크루 멤버','feed')+`<div class="body fade">
-  <div style="display:flex;gap:16px;align-items:center"><img class="av" src="img/p_jy.png" style="width:68px;height:68px"><div><h1 style="font-size:24px">지윤</h1><div class="sub" style="font-size:13px">노마짐 서울 · 07:30 반 · 함께한 지 6개월</div></div></div>
+  <div style="display:flex;gap:16px;align-items:center"><img class="av" src="img/p_jy.png" style="width:68px;height:68px"><div><h1 style="font-size:24px">지윤</h1><div class="sub" style="font-size:13px">서울 짐 · 07:30 반 · 함께한 지 6개월</div></div></div>
   <div class="stats" style="padding-bottom:18px;border-bottom:1px solid var(--sf2)"><div><b>24</b><span>함께한 수업</span></div><div><b>${38+SENT.length}</b><span>주고받은 응원</span></div><div><b>3주</b><span>연속 출석</span></div></div>
   <h3>정현님과 함께한 순간</h3><div style="display:flex;gap:8px"><img class="photo" src="img/s2_crew.jpg" style="width:50%;aspect-ratio:171/116"><img class="photo" src="img/s6.jpg" style="width:50%;aspect-ratio:171/116"></div>
   <h3>주고받은 응원</h3>
@@ -381,7 +381,7 @@ document.addEventListener('click',async e=>{
  if(d.feel){draft=d.feel;return render();}
  switch(d.act){
   case 'join':{const v=($('nmIn').value||'').trim().slice(0,8);if(!v){$('nmIn').focus();return;}ME={id:Math.random().toString(36).slice(2,9),name:v};sessionStorage.setItem(RK,JSON.stringify(ME));await GP({name:v,t:Date.now(),stage:'arrived'});break;}
-  case 'reserve':{const sl=SLOTS[endPick];await GP({stage:'reserved',booking:{time:sl.time,cls:sl.cls,place:'노마짐 도쿄 원격 존 · 신주쿠 3번 룸'}});go('reserved');break;}
+  case 'reserve':{const sl=SLOTS[endPick];await GP({stage:'reserved',booking:{time:sl.time,cls:sl.cls,place:'도쿄 짐 · 신주쿠 3번 룸'}});go('reserved');break;}
   case 'toPrepare':go('prepare');break;
   case 'toEdit':draft={...S.condition,...S.cheer,parts:[...((S.condition||{}).parts||[])]};go('edit');break;
   case 'toEdit2':go('edit2');break;
