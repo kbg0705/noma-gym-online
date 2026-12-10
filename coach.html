@@ -122,6 +122,22 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 #cam:has(#alert.on) .cbot{opacity:0}
 #alert b{font-size:22px}#alert p{font-size:16px;color:var(--t2);margin-top:6px}
 #alert button{margin-top:16px;height:52px;width:100%;border-radius:12px;border:0;background:var(--mint);color:#06201d;font-size:19px;font-weight:800}
+
+/* AI 우선순위 위치 라벨 */
+.pri b{display:flex;align-items:center;gap:8px}
+.plb{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);color:var(--t2)}
+.plb.tk{background:rgba(71,224,212,.14);color:var(--mintT);border:1px solid rgba(71,224,212,.35)}
+.pri{padding:7px 0}
+/* 수업 중: 현장 카메라 장면이 가려지지 않게 높이를 확보하고, 알림은 아래 한 줄로 */
+#vLive .cam{flex:none;height:300px}
+#vLive .panel{padding:16px 22px}#vLive .panel h4{margin-bottom:6px}
+#cam #alert{display:none;padding:14px 16px;align-items:center;gap:14px}
+#cam #alert.on{display:flex}
+#cam #alert>b{display:none}
+#cam #alert p{margin:0;flex:1;font-size:15px;color:var(--t1);font-weight:600}
+#cam #alert button{margin:0;width:auto;flex:none;padding:0 18px;height:42px;font-size:16px}
+/* 수업 중 화면 뒤로 현장 회원들이 비치는 느낌 */
+#stage.livebg::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url(img/cover_group.png) center 30%/cover no-repeat;opacity:.22;filter:saturate(.85);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.4),#000 45%,#000 80%,rgba(0,0,0,.5));mask-image:linear-gradient(180deg,rgba(0,0,0,.4),#000 45%,#000 80%,rgba(0,0,0,.5))}
 /* 개인 패널 */
 #focus{position:absolute;top:0;right:0;bottom:0;width:820px;background:#080a0a;border-left:1px solid rgba(71,224,212,.35);box-shadow:-40px 0 80px rgba(0,0,0,.6);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding:44px 48px;z-index:20;display:flex;flex-direction:column}
 #focus.on{transform:none}
@@ -207,7 +223,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
           <img src="img/s2_crew.jpg" class="on" alt=""><img src="img/cover_group.png" alt="">
           <div class="ctop"><span class="lv"><i></i>LIVE</span><span id="camLb">서울 본점 · 박스 카메라 1</span><span class="sp"></span><span id="camT">0:00</span></div>
           <div class="cbot">도쿄 회원은 홀로그램으로 같은 자리에서 함께해요</div>
-          <div id="alert"><b>도쿄에 있는 정현님을 봐주세요</b><p id="alertP">도쿄에 있어 자세를 놓치기 쉬워요</p><button id="openFocus">정현 개인 패널 열기</button></div>
+          <div id="alert"><b>도쿄에 있는 정현님을 봐주세요</b><p id="alertP">도쿄 정현님 · 자세를 놓치기 쉬워요</p><button id="openFocus">정현 패널 열기</button></div>
         </div>
         <div class="panel"><h4>AI 우선순위</h4><div id="priL"></div></div>
         <button class="big red" id="endBtn">수업 종료</button>
@@ -266,12 +282,12 @@ const VIRT=[
  {n:'지윤',loc:'서울',img:'img/p_jy.png',cond:70,w:'7kg',cheer:'함께',memo:'수면 짧음 · 1kg 가볍게',hr:134},
  {n:'서연',loc:'도쿄',cond:81,w:'8kg',cheer:'함께',memo:'좋음',hr:130},
  {n:'강민',loc:'서울',cond:85,w:'15kg',cheer:'함께',memo:'좋음',hr:138},
- {n:'도현',loc:'서울',cond:66,w:'12.5kg',cheer:'조용히',memo:'지난 수업 페이스 느림',hr:126},
- {n:'민서',loc:'서울',cond:58,w:'9kg',cheer:'받지 않기',memo:'심박 높음 주의',hr:150},
- {n:'소희',loc:'서울',cond:77,w:'8kg',cheer:'함께',memo:'좋음',hr:131},
+ {n:'도현',loc:'서울',img:'img/p_dh.jpg',cond:66,w:'12.5kg',cheer:'조용히',memo:'지난 수업 페이스 느림',hr:126},
+ {n:'민서',loc:'서울',img:'img/p_ms.jpg',cond:58,w:'9kg',cheer:'받지 않기',memo:'심박 높음 주의',hr:150},
+ {n:'소희',loc:'서울',img:'img/p_sh.jpg',cond:77,w:'8kg',cheer:'함께',memo:'좋음',hr:131},
  {n:'태오',loc:'서울',cond:88,w:'20kg',cheer:'함께',memo:'좋음',hr:136},
- {n:'하린',loc:'서울',cond:79,w:'9kg',cheer:'조용히',memo:'좋음',hr:129},
- {n:'유나',loc:'서울',cond:73,w:'7kg',cheer:'함께',memo:'좋음',hr:133},
+ {n:'하린',loc:'서울',img:'img/p_hr.jpg',cond:79,w:'9kg',cheer:'조용히',memo:'좋음',hr:129},
+ {n:'유나',loc:'서울',img:'img/p_yn.jpg',cond:73,w:'7kg',cheer:'함께',memo:'좋음',hr:133},
  {n:'준호',loc:'서울',cond:82,w:'17.5kg',cheer:'함께',memo:'좋음',hr:137},
 ];
 // 폰으로 들어온 회원(guests)을 맨 위에, 나머지는 화면용 가상 회원으로 11명을 채워요
@@ -333,7 +349,7 @@ function renderLive(s){
  // AI 우선순위: 실제로 들어온 회원(도쿄)은 항상 맨 위, 그 아래는 반 회원 중 지금 봐야 할 사람
  const eh=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const real=M.filter(m=>m.me&&m.gid);
- const realRows=real.map(m=>({top:1,n:`${eh(m.n)} · 도쿄`,p:err?`부스 카메라: ${eh(err)}`:`심박 ${m.liveHr||m.hr}bpm · 도쿄에 있어 자세 확인이 필요해요`,gid:m.gid}));
+ const realRows=real.map(m=>({top:1,n:eh(m.n),lb:'도쿄',p:err?`부스 카메라: ${eh(err)}`:`심박 ${m.liveHr||m.hr}bpm · 도쿄에 있어 자세 확인이 필요해요`,gid:m.gid}));
  const cand=M.filter(m=>!m.me).map(m=>{const hr=m.liveHr||m.hr;let sc=0,p='';
   if(hr>165){sc=100+hr-165;p=`심박 ${hr}bpm · 계속 올라가는 중`;}
   else if(m.n==='민서'){sc=60;p=`심박 ${hr}bpm · 오늘 컨디션 58`;}
@@ -341,11 +357,11 @@ function renderLive(s){
   else if(m.loc==='도쿄'){sc=40;p=`도쿄 · 심박 ${hr}bpm · 자세 확인이 필요해요`;}
   else if(m.n==='지윤'){sc=30;p='수면이 짧았어요 · 1kg 가볍게 시작';}
   else if(m.cond<70){sc=20+(70-m.cond);p=`컨디션 ${m.cond} · 강도 조절 필요`;}
-  return {n:`${m.n} · ${m.loc==='도쿄'?'도쿄':'서울'}`,p,sc};}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc);
- $('priL').innerHTML=[...realRows,...cand.slice(0,Math.max(2,4-realRows.length))]
-  .map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}</b><p>${r.p}</p></div>${r.gid?`<button class="ghost" data-gid="${r.gid}">보기</button>`:''}</div>`).join('');
+  return {n:m.n,lb:m.loc==='도쿄'?'도쿄':'서울',p,sc};}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc);
+ $('priL').innerHTML=[...realRows,...cand].slice(0,Math.max(3,realRows.length))
+  .map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}<span class="plb${r.lb==='도쿄'?' tk':''}">${r.lb}</span></b><p>${r.p}</p></div>${r.gid?`<button class="ghost" data-gid="${r.gid}">보기</button>`:''}</div>`).join('');
  if(!alertShown&&(err||el>=8)){alertShown=true;$('alert').classList.add('on');}
- if(err)$('alertP').textContent='부스 카메라가 잡았어요 · '+err;
+ if(err)$('alertP').textContent='도쿄 '+(selName()||'정현')+'님 · '+err;
  // 개인 패널
  $('fHr').innerHTML=(selM.liveHr||jhHr)+'<small>bpm</small>';$('fEx').textContent=bo.cur||'숄더 프레스';
  $('fReps').innerHTML=((bo.reps||{})[bo.curK||'press']||0)+'<small>회</small>';$('fGood').innerHTML=Object.values(bo.good||{}).reduce((a,b)=>a+b,0)+'<small>회</small>';
@@ -404,7 +420,7 @@ const CHIP={idle:'정현 접속 전',arrived:'정현 앱 열림',reserved:'정�
 function chipText(s){const gs=guestsOf(s);if(s.stage!=='idle'||!gs.length)return CHIP[s.stage]||'';const w=gs.filter(g=>g.stage==='waiting').length;
  return gs.length===1?CHIP[gs[0].stage]||'':`회원 ${gs.length}명 접속 · ${w}명 입장`;}
 function render(){if(!S)return;const s=S;buildM(s);
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===VIEW[s.stage]));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===VIEW[s.stage]));$('stage').classList.toggle('livebg',VIEW[s.stage]==='vLive');
  $('stChip').className='chipS'+(s.stage==='live'?' live':'');$('stChip').lastChild.textContent=chipText(s);
  const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').innerHTML=`<span>${bk.time||'19:00'}</span>${(bk.cls||'12분 AMRAP 덤벨').split(' · ')[0]}`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄`;
  if(VIEW[s.stage]==='vPrep')renderPrep(s);

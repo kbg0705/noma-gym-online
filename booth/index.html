@@ -104,6 +104,39 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 #done td.m{color:var(--mint)}
 #done .tip{font-size:30px;margin-top:36px;font-weight:600}
 .nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(../img/noma_logo.svg) center/contain no-repeat;mask:url(../img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
+
+/* 시작 전 화면: 왼쪽 패널에 정리하고, 오른쪽은 카메라가 그대로 보이게 (피그마 시안 느낌) */
+#intro{right:auto;width:576px;background:#0a0c0d;justify-content:flex-start;padding:56px 48px 48px;border-right:1px solid rgba(255,255,255,.06);z-index:5}
+#intro .eyebrow{font-size:18px;color:rgba(255,255,255,.7);font-weight:600;margin-bottom:0;justify-content:space-between}
+#intro .ok{display:none;width:96px;height:96px;margin:40px auto 0;border-radius:50%;border:4px solid var(--mint);color:var(--mint);align-items:center;justify-content:center;box-shadow:0 0 40px rgba(71,224,212,.25)}
+#intro.booked .ok{display:flex}#intro .ok svg{width:48px;height:48px}
+#intro .tag2{margin-top:28px;text-align:center;font-size:20px;font-weight:700;color:var(--mint)}
+#intro h1{font-size:52px;text-align:center;margin-top:8px;line-height:1.2}
+#intro .desc{font-size:20px;text-align:center;margin-top:18px;line-height:1.6;color:rgba(255,255,255,.72)}
+#intro .prog{gap:12px;margin-top:32px}
+#intro .prog div{flex:1;font-size:17px;text-align:center;padding:18px 8px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+#intro .prog b{font-size:19px;margin-bottom:4px}
+#intro .wait{justify-content:center;font-size:20px;margin-top:26px;gap:10px}#intro .wait i{width:10px;height:10px}
+#intro .bar{width:auto;align-self:stretch;margin-top:12px}
+#qrBox{position:static;align-self:center;margin-top:26px;padding:18px 18px 14px;border-radius:20px}
+#qrBox #qrImg img,#qrBox #qrImg canvas{width:170px!important;height:170px!important}
+#qrBox p{font-size:18px;margin-top:8px}#qrBox small{font-size:13px}
+#intro button#start{display:block;align-self:stretch;margin-top:auto;border-radius:999px;padding:22px;font-size:26px}
+#intro.booked #start{display:block}
+#intro .hint{text-align:center;font-size:16px;margin-top:14px}
+
+/* 운동 가이드 카드 (피그마 시안 느낌) */
+#cap{right:auto;max-width:820px;padding:24px 30px 26px;border-radius:24px;background:rgba(8,22,22,.72);border:1px solid rgba(71,224,212,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#cap .who{font-size:20px;margin-bottom:10px}
+#cap h2{font-size:44px;text-shadow:none}
+#cap p{font-size:22px;margin-top:10px}
+/* 거리 확인 */
+#dist{position:absolute;left:50%;top:40px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:12px 22px 12px 16px;border-radius:999px;background:rgba(8,12,13,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:22px;font-weight:700;z-index:4;white-space:nowrap}
+#dist.on{display:flex}
+#dist .mt{position:relative;width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(255,181,71,.55) 0 30%,rgba(71,224,212,.7) 30% 70%,rgba(255,107,98,.55) 70%)}
+#dist .mt i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.6);transition:left .25s;left:50%}
+#dist .lb{min-width:0}#dist.ok{border-color:rgba(71,224,212,.6);color:var(--mint)}#dist.far{color:#FFB547}#dist.near{color:#FF6B62}
+#dist small{display:block;font-size:15px;font-weight:500;color:rgba(255,255,255,.65);margin-top:2px}
 </style>
 </head>
 <body>
@@ -129,8 +162,9 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
     <div id="hd"><div class="live"><i></i>LIVE</div><div>노마짐 서울 · 체험 존</div></div>
     <div id="count"><div class="n" id="cn">0</div><div class="lab" id="cl">숄더 프레스 횟수</div></div>
     <div id="gauge"><span class="tl" id="gt">팔 높이</span><i id="gp"></i><div class="goal"></div><span class="gl">목표</span></div>
+    <div id="dist"><div class="mt" title="멀어요 · 좋아요 · 가까워요"><i id="distK"></i></div><div class="lb"><span id="distT">화면 앞에 서 주세요</span><small id="distS">거리를 확인하고 있어요</small></div></div>
     <div id="cap">
-      <div class="who"><svg viewBox="0 0 24 24" fill="#45e0d2"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>AI 코치</div>
+      <div class="who"><svg viewBox="0 0 24 24" fill="#45e0d2"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>운동 가이드</div>
       <h2 id="msg">상체가 화면에 보이게 서 주세요</h2>
       <p id="sub">머리와 양팔이 보이면 바로 시작해요</p>
     </div>
@@ -143,12 +177,13 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
   </div>
 
   <div class="ov" id="intro">
-    <div class="eyebrow" style="display:flex;align-items:center;gap:14px"><i class="nlogo" aria-label="NOMA GYM" style="height:26px;color:#fff"></i>회원 웹캠 체험 · AI가 자세를 봐줘요</div>
+    <div class="eyebrow" style="display:flex;align-items:center;gap:14px"><i class="nlogo" aria-label="NOMA GYM" style="height:26px;color:#fff"></i><span>체험 세션 2분 · 3동작</span></div>
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="tag2">NOMA GYM 2031 체험</div>
     <h1>왼쪽 동작을 따라<br>상체 2분, 같이 해봐요</h1>
     <div class="desc">카메라가 팔의 움직임을 읽고, 자세가 흐트러지면 바로 고칠 곳을 짚어줘요.<br>맨손으로 해도 괜찮아요. 영상은 저장되지 않아요.</div>
     <div class="prog"><div><b>숄더 프레스</b>35초</div><div><b>래터럴 레이즈</b>30초</div><div><b>바이셉 컬</b>30초</div></div>
     <div class="wait"><i></i><span id="wt">화면 앞에 서면 바로 시작해요</span></div><div id="qrBox"><div id="qrImg"></div><p>QR을 찍고 시작해요</p><small>폰과 이 노트북이 같은 와이파이여야 해요</small></div><div class="bar"><b id="wb"></b></div>
-    <button id="start">체험 시작하기</button>
+    <button id="start">▶ 지금 바로 시작하기</button>
     <div class="hint" id="load">준비 중이에요…</div>
   </div>
 
@@ -461,6 +496,7 @@ function loop(){
   if(vid.currentTime===lastT)return;lastT=vid.currentTime;
   const res=landmarker.detectForVideo(vid,now);
   const raw=res.landmarks&&res.landmarks[0];const lm=raw?smooth(raw):null;
+  distCheck(lm,now);
   if(mode==='intro'){
     const person=lm&&vis(lm,[0,11,12],.6);
     if(person&&now>coolUntil&&!CONNECTED){if(!seenSince)seenSince=now;const k=Math.min(1,(now-seenSince)/900);$('wb').style.width=(k*100)+'%';$('wt').textContent='반가워요! 곧 시작해요';if(k>=1){seenSince=0;begin();}}
@@ -480,13 +516,25 @@ function loop(){
   }
   draw(lm,now);
 }
+/* ================= 거리 확인 (모니터와 적당한 거리인지) ================= */
+let distSt='',distAt=0;
+function distCheck(lm,now){const on=['intro','wait'].includes(mode);$('dist').classList.toggle('on',on);if(!on)return;
+  let st,t,sub,k=.5;
+  if(!lm||!vis(lm,[11,12],.5)){st='none';t='화면 앞에 서 주세요';sub='상체와 양팔이 다 보이면 좋아요';}
+  else{const sw=Math.abs(lm[11].x-lm[12].x);k=Math.max(0,Math.min(1,(sw-.06)/.38));
+    const head=lm[0].y,wr=vis(lm,[15,16],.4);
+    if(sw>.34||head<.04){st='near';t='조금 가까워요';sub='한 걸음 뒤로 가 주세요';}
+    else if(sw<.15){st='far';t='조금 멀어요';sub='한 걸음 앞으로 와 주세요';}
+    else{st='ok';t='딱 좋은 거리예요';sub=wr?'이 자리에서 시작해요':'양팔이 다 보이게 서 주세요';}}
+  if(st!==distSt&&now-distAt<400)return;distSt=st;distAt=now;
+  const d=$('dist');d.className='on '+st;$('distT').textContent=t;$('distS').textContent=sub;$('distK').style.left=`calc(${(k*100).toFixed(1)}% - 2px)`;}
 /* ================= 연결 (코치·회원 화면과) ================= */
 let CONNECTED=false,blog=[],hrSum=0,hrN=0,LIVE0=Date.now();
 const clk=()=>{const s=Math.max(0,Math.floor((Date.now()-LIVE0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function sync(extra){if(!CONNECTED||!window.NOMA)return;const reps={},good={},errs={};EXORDER.forEach(k=>{reps[k]=stats[k].reps;good[k]=stats[k].good;Object.entries(stats[k].errs).forEach(([l,n])=>errs[l]=(errs[l]||0)+n);});NOMA.patch({booth:{reps,good,errs,log:blog.slice(-20),...extra}});}
 setInterval(()=>{if(!CONNECTED||!['run','count','wait'].includes(mode))return;const el=(Date.now()-LIVE0)/1000;const hr=Math.round(112+Math.min(40,el/3)+6*Math.sin(el/2)+Math.random()*4);hrSum+=hr;hrN++;NOMA.patch({booth:{hr}});},2000);
 const INTRO={idle:['QR을 찍고 시작해요','폰으로 오늘 수업을 예약하면 이 화면이 같이 움직여요'],arrived:['폰에서 수업을 골라 주세요','예약하면 코치 화면에도 바로 보여요'],reserved:['예약 완료!','폰에서 컨디션과 응원 설정을 확인해 주세요'],prepared:['준비 끝','폰에서 입장하면 곧 시작해요'],waiting:['입장 완료 · 화면 앞에 서 주세요','코치가 수업을 시작하면 바로 시작돼요']};
-function setIntro(s){s={...s,stage:NOMA.agg(s)};const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>카메라가 팔의 움직임을 읽고, 자세가 흐트러지면 고칠 곳을 짚어줘요.';
+function setIntro(s){s={...s,stage:NOMA.agg(s)};const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>동작을 실시간으로 보고 자세를 바로잡아 드릴게요.';$('intro').classList.toggle('booked',!['idle','arrived'].includes(s.stage));
   $('wt').textContent=s.stage==='waiting'?'소라 코치가 수업을 시작하길 기다리는 중':'정현님을 기다리는 중';$('qrBox').style.display=['idle','arrived'].includes(s.stage)?'block':'none';}
 let qrMade=false;
 if(window.NOMA)NOMA.connect((s,prev)=>{CONNECTED=true;
