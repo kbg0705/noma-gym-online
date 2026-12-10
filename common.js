@@ -127,3 +127,32 @@ window.NOMA = (() => {
     }
   };
 })();
+
+/* ---------- 모든 화면: 처음 화면(index)으로 돌아가는 버튼 ----------
+   노트북(마우스)에서는 처음 3초, 그리고 마우스를 왼쪽 위 모서리에 가져가면 나타나요. H 키로도 돌아가요. 폰에서는 회원 앱을 가리지 않게 숨겨요. */
+(() => {
+  const me = document.currentScript ? document.currentScript.src : location.href;
+  const home = new URL('index.html', me);
+  if (location.pathname.replace(/\/$/, '/index.html') === home.pathname) return; // 첫 화면에서는 안 보여요
+  if (!matchMedia('(pointer:fine)').matches) return;
+  const put = () => {
+    const st = document.createElement('style');
+    st.textContent = `#nomaHome{position:fixed;left:16px;top:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+      background:rgba(20,24,26,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#F3F4F5;
+      font:600 15px "Pretendard Variable",Pretendard,-apple-system,sans-serif;text-decoration:none;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s,background .15s}
+      #nomaHome.on{opacity:1;transform:none;pointer-events:auto}
+      #nomaHome:hover{background:#47E0D4;color:#111;border-color:#47E0D4}
+      #nomaHome svg{width:18px;height:18px}`;
+    const a = document.createElement('a');
+    a.id = 'nomaHome'; a.href = home.href + location.search; a.title = '처음 화면으로 (H)';
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>처음 화면';
+    document.head.append(st); document.body.append(a);
+    // 처음 3초만 보여 주고, 그다음엔 마우스가 왼쪽 위 모서리(260×140)에 올 때만 나타나요
+    let t; const show = ms => { a.classList.add('on'); clearTimeout(t); t = setTimeout(() => { if (!a.matches(':hover')) a.classList.remove('on'); }, ms || 1200); };
+    addEventListener('mousemove', e => { if (e.clientX < 260 && e.clientY < 140) show(); }, { passive: true });
+    a.addEventListener('mouseleave', () => show());
+    addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) location.href = a.href; });
+    show(3000);
+  };
+  document.body ? put() : addEventListener('DOMContentLoaded', put);
+})();

@@ -77,7 +77,7 @@ h1{font-size:44px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 let made=false;
 NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:220,height:220});document.getElementById('u').textContent=url;});
