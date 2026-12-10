@@ -74,6 +74,14 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
 .toast small{position:absolute;right:16px;top:14px;font-size:12px;color:var(--sub)}
 .coachmsg{position:absolute;left:16px;right:16px;bottom:110px;background:var(--msf);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;z-index:40;opacity:0;transform:translateY(20px);transition:.35s}
 .coachmsg.on{opacity:1;transform:none}
+.coachmsg .vw{display:none;align-items:center;gap:3px;height:26px;flex:none}
+.coachmsg .vw i{width:3px;border-radius:2px;background:var(--mint);height:6px;animation:vw .9s ease-in-out infinite}
+.coachmsg .vw i:nth-child(2){animation-delay:.1s}.coachmsg .vw i:nth-child(3){animation-delay:.25s}.coachmsg .vw i:nth-child(4){animation-delay:.05s}.coachmsg .vw i:nth-child(5){animation-delay:.3s}.coachmsg .vw i:nth-child(6){animation-delay:.15s}.coachmsg .vw i:nth-child(7){animation-delay:.2s}
+@keyframes vw{50%{height:24px}}
+.coachmsg.talking,.coachmsg.voice{border:1px solid rgba(71,224,212,.55);box-shadow:0 0 0 4px rgba(71,224,212,.12)}
+.coachmsg.talking .vw,.coachmsg.voice.playing .vw{display:flex}
+.coachmsg.talking .av{box-shadow:0 0 0 3px var(--mint);animation:avp 1.2s infinite}@keyframes avp{50%{box-shadow:0 0 0 6px rgba(71,224,212,.25)}}
+
 .coachmsg b{font-size:13px;color:var(--mintT)}.coachmsg p{font-size:16px;font-weight:600;margin-top:2px}
 .week{display:flex;justify-content:space-between;margin-top:12px}
 .week div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
@@ -144,7 +152,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div id="sb"><span id="clock">4:12</span><span>●●● ▮</span></div>
   <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
   <div class="toast" id="push"><div class="ic">N</div><div><b>NOMA</b><span id="pushT">소라 코치가 오늘 리포트를 보냈어요</span></div><small>지금</small></div>
-  <div class="coachmsg" id="cmsg"><img class="av" src="img/p_sr.png"><div><b>소라 코치</b><p id="cmsgT"></p></div></div>
+  <div class="coachmsg" id="cmsg"><img class="av" src="img/p_sr.png"><div style="flex:1;min-width:0"><b id="cmsgB">소라 코치</b><p id="cmsgT"></p></div><span class="vw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   <div class="sheetbg" id="sbg"></div>
   <div class="sheet" id="sheet"><div class="grab"></div>
     <div style="display:flex;gap:12px;align-items:center"><img class="av" src="img/p_jy.png" style="width:44px;height:44px"><div><b style="font-size:18px">지윤님에게 응원 남기기</b><div class="sub" style="font-size:13px">서울 현장 · 5라운드 완주</div></div></div>
@@ -410,7 +418,13 @@ NOMA.connect((raw,rawPrev)=>{
  if(s.stage==='ended'&&prev.stage!=='ended'){go('ended');return;}
  if(s.stage==='sent'&&prev.stage!=='sent'){if(scr!=='ended')go('ended');setTimeout(()=>{$('push').classList.add('on');if(navigator.vibrate)navigator.vibrate(200);},500);return;}
  // 코치 메시지
- if(s.coachMsgs.length>prev.coachMsgs.length){const m=s.coachMsgs[s.coachMsgs.length-1];$('cmsgT').textContent=m.text;$('cmsg').classList.add('on');if(navigator.vibrate)navigator.vibrate(80);clearTimeout(cmsgTimer);cmsgTimer=setTimeout(()=>$('cmsg').classList.remove('on'),5000);}
+ // 코치가 말하는 중이면(말하기 채널) 실시간으로 띄워요
+ {const tk=raw.talk||{},forMe=tk.on&&(!tk.to||tk.to===ME.id),c=$('cmsg');
+  if(forMe){clearTimeout(cmsgTimer);c.className='coachmsg on talking';$('cmsgB').textContent='소라 코치 · 말하는 중';$('cmsgT').textContent=tk.text?'“'+tk.text+'”':'코치 목소리가 연결됐어요…';if(!prev.talk||!prev.talk.on)navigator.vibrate&&navigator.vibrate(60);}
+  else if(c.classList.contains('talking')){c.classList.remove('talking');cmsgTimer=setTimeout(()=>c.classList.remove('on'),2500);}}
+ if(s.coachMsgs.length>prev.coachMsgs.length){const m=s.coachMsgs[s.coachMsgs.length-1],c=$('cmsg');$('cmsgT').textContent=m.text;$('cmsgB').textContent=m.voice?'소라 코치 · 음성':'소라 코치';c.className='coachmsg on'+(m.voice?' voice':'');if(navigator.vibrate)navigator.vibrate(80);clearTimeout(cmsgTimer);
+  if(m.voice&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(m.text);u.lang='ko-KR';const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)&&/(sunhi|seohyeon|yuna|유나|google)/i.test(v.name));if(v)u.voice=v;u.onstart=()=>c.classList.add('playing');u.onend=()=>{c.classList.remove('playing');cmsgTimer=setTimeout(()=>c.classList.remove('on'),3000);};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  cmsgTimer=setTimeout(()=>c.classList.remove('on'),m.voice?9000:5000);}
  if(scr==='live'||scr==='reserved'||scr==='ready'||scr==='prepare')render();
 });
 // 시계·수업 시간

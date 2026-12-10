@@ -130,6 +130,18 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 #cap .who{font-size:20px;margin-bottom:10px}
 #cap h2{font-size:44px;text-shadow:none}
 #cap p{font-size:22px;margin-top:10px}
+
+/* 코치 목소리 채널: 코치가 말하면 부스에도 바로 뜨고 소리로 읽어줘요 */
+#coachV{position:absolute;left:50%;top:130px;transform:translate(-50%,-10px);display:flex;align-items:center;gap:18px;max-width:900px;padding:16px 26px 16px 16px;border-radius:24px;background:rgba(8,22,22,.86);border:1.5px solid rgba(71,224,212,.6);box-shadow:0 0 0 6px rgba(71,224,212,.12),0 20px 60px rgba(0,0,0,.4);backdrop-filter:blur(12px);z-index:6;opacity:0;transition:.3s;pointer-events:none}
+#coachV.on{opacity:1;transform:translate(-50%,0)}
+#coachV img{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--mint)}
+#coachV.talking img{animation:cvp 1.2s infinite}@keyframes cvp{50%{box-shadow:0 0 0 8px rgba(71,224,212,.25)}}
+#coachV b{font-size:20px;color:var(--mint);font-weight:700}#coachV p{font-size:30px;font-weight:700;margin-top:4px;line-height:1.3}
+#coachV .vw{display:flex;align-items:center;gap:4px;height:40px;flex:none}
+#coachV .vw i{width:5px;height:8px;border-radius:3px;background:var(--mint);animation:cvw .9s ease-in-out infinite}
+#coachV .vw i:nth-child(odd){animation-delay:.2s}#coachV .vw i:nth-child(3n){animation-delay:.35s}#coachV .vw i:nth-child(4n){animation-delay:.1s}
+#coachV:not(.talking):not(.playing) .vw i{animation:none;opacity:.35}
+@keyframes cvw{50%{height:36px}}
 /* 거리 확인 */
 #dist{position:absolute;left:50%;top:40px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:12px 22px 12px 16px;border-radius:999px;background:rgba(8,12,13,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:22px;font-weight:700;z-index:4;white-space:nowrap}
 #dist.on{display:flex}
@@ -162,6 +174,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
     <div id="hd"><div class="live"><i></i>LIVE</div><div>노마짐 서울 · 체험 존</div></div>
     <div id="count"><div class="n" id="cn">0</div><div class="lab" id="cl">숄더 프레스 횟수</div></div>
     <div id="gauge"><span class="tl" id="gt">팔 높이</span><i id="gp"></i><div class="goal"></div><span class="gl">목표</span></div>
+    <div id="coachV"><img src="../img/p_sr.png" alt=""><div><b id="cvB">소라 코치 · 말하는 중</b><p id="cvT"></p></div><span class="vw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
     <div id="dist"><div class="mt" title="멀어요 · 좋아요 · 가까워요"><i id="distK"></i></div><div class="lb"><span id="distT">화면 앞에 서 주세요</span><small id="distS">거리를 확인하고 있어요</small></div></div>
     <div id="cap">
       <div class="who"><svg viewBox="0 0 24 24" fill="#45e0d2"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>운동 가이드</div>
@@ -566,10 +579,16 @@ setInterval(()=>{if(!CONNECTED||!['run','count','wait'].includes(mode))return;co
 const INTRO={idle:['QR을 찍고 시작해요','폰으로 오늘 수업을 예약하면 이 화면이 같이 움직여요'],arrived:['폰에서 수업을 골라 주세요','예약하면 코치 화면에도 바로 보여요'],reserved:['예약 완료!','폰에서 컨디션과 응원 설정을 확인해 주세요'],prepared:['준비 끝','폰에서 입장하면 곧 시작해요'],waiting:['입장 완료 · 화면 앞에 서 주세요','코치가 수업을 시작하면 바로 시작돼요']};
 function setIntro(s){s={...s,stage:NOMA.agg(s)};const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>동작을 실시간으로 보고 자세를 바로잡아 드릴게요.';$('intro').classList.toggle('booked',!['idle','arrived'].includes(s.stage));
   $('wt').textContent=s.stage==='waiting'?'소라 코치가 수업을 시작하길 기다리는 중':'정현님을 기다리는 중';$('qrBox').style.display=['idle','arrived'].includes(s.stage)?'block':'none';}
-let qrMade=false;
+let qrMade=false,cvTimer=0;
 if(window.NOMA)NOMA.connect((s,prev)=>{CONNECTED=true;
   if(!qrMade&&window.QRCode){qrMade=true;new QRCode($('qrImg'),{text:NOMA.url(s)+'/m',width:260,height:260});}
   setIntro(s);
+  // 코치 말하기 채널
+  {const tk=s.talk||{},cv=$('coachV');
+   if(tk.on){clearTimeout(cvTimer);cv.className='on talking';$('cvB').textContent='소라 코치 · 말하는 중';$('cvT').textContent=tk.text?'“'+tk.text+'”':'코치 목소리가 연결됐어요…';}
+   else if(cv.classList.contains('talking')){cv.classList.remove('talking');cvTimer=setTimeout(()=>cv.classList.remove('on'),2500);}
+   const n=(s.coachMsgs||[]).length,pn=prev?(prev.coachMsgs||[]).length:n;
+   if(n>pn){const m=s.coachMsgs[n-1];clearTimeout(cvTimer);cv.className='on'+(m.voice?' playing':'');$('cvB').textContent=m.voice?'소라 코치 · 음성':'소라 코치';$('cvT').textContent=m.text;say(m.text,true);cvTimer=setTimeout(()=>cv.classList.remove('on','playing'),8000);}}
   if(s.stage==='live'&&(!prev||prev.stage!=='live')){LIVE0=s.liveStart||Date.now();blog=[];hrSum=0;hrN=0;if(mode==='done')toIntro();if(mode==='intro')begin();}
   if(s.stage==='ended'&&prev&&prev.stage==='live'&&['run','count','wait'].includes(mode)){finish();}
   if(s.stage==='idle'&&prev&&prev.stage!=='idle'){toIntro();newStats();blog=[];}
