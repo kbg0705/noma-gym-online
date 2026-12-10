@@ -99,10 +99,14 @@ window.NOMA = (() => {
     roomQuery: ROOM === 'main' ? '' : '?room=' + ROOM,
     // 회원이 첫 화면에서 넣은 이름(memberName)을 화면 속 '정현' 자리에 보여 줘요
     name: () => (state && state.memberName) || '정현',
-    nameSwap(root) {
+    // 여러 회원: guests = { id: {name, t, stage, condition, cheer, changed, booking, feedback} }
+    guests: s => Object.entries((s && s.guests) || {}).filter(([k, g]) => g && g.name).map(([id, g]) => ({ id, ...g })).sort((a, b) => (a.t || 0) - (b.t || 0)),
+    // 수업 전에는 가장 많이 진행한 회원의 단계를 반 전체 단계로 봐요
+    agg(s) { if (!s) return 'idle'; if (s.stage !== 'idle') return s.stage; const O = ['arrived', 'reserved', 'prepared', 'waiting']; let m = -1; Object.values(s.guests || {}).forEach(g => { if (g && g.name) m = Math.max(m, O.indexOf(g.stage)); }); return m < 0 ? 'idle' : O[m]; },
+    nameSwap(root, getter) {
       const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
       const run = () => {
-        const nm = (state && state.memberName) || '정현';
+        const nm = (getter && getter()) || (state && state.memberName) || '정현';
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
         while ((n = w.nextNode())) {
           if (n.parentNode && SKIP[n.parentNode.nodeName]) continue;

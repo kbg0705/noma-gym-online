@@ -34,7 +34,7 @@ button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);co
   <div class="qr"><div id="q"></div><b>회원 앱 열기</b><small id="u"></small></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 let made=false;
 NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:240,height:240});document.getElementById('u').textContent=url;});

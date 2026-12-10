@@ -191,15 +191,15 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
 const AI='<svg viewBox="0 0 24 24" fill="#8FECE3"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>';
 const EXN={press:'숄더 프레스',lateral:'래터럴 레이즈',curl:'바이셉 컬'};
 // 반 회원 (정현 빼고는 화면용 가상 데이터)
-const M=[
- {n:'정현',loc:'도쿄',img:'img/p_jh.png',cond:62,w:'16.5kg',cheer:'조용히',memo:'출장 3일째 · 수면 짧음',hr:128,me:1},
+const JH={n:'정현',loc:'도쿄',img:'img/p_jh.png',cond:62,w:'16.5kg',cheer:'조용히',memo:'출장 3일째 · 수면 짧음',hr:128,me:1,gid:null};
+const VIRT=[
  {n:'지윤',loc:'서울',img:'img/p_jy.png',cond:70,w:'7kg',cheer:'함께',memo:'수면 짧음 · 1kg 가볍게',hr:134},
  {n:'서연',loc:'도쿄',cond:81,w:'8kg',cheer:'함께',memo:'좋음',hr:130},
  {n:'강민',loc:'서울',cond:85,w:'15kg',cheer:'함께',memo:'좋음',hr:138},
@@ -211,6 +211,16 @@ const M=[
  {n:'유나',loc:'서울',cond:73,w:'7kg',cheer:'함께',memo:'좋음',hr:133},
  {n:'준호',loc:'서울',cond:82,w:'17.5kg',cheer:'함께',memo:'좋음',hr:137},
 ];
+// 폰으로 들어온 회원(guests)을 맨 위에, 나머지는 화면용 가상 회원으로 11명을 채워요
+let M=[JH,...VIRT],SELG=null;const GOBJ={};
+function guestsOf(s){return NOMA.guests(s);}
+function gv(s,gid){const G=(gid&&s.guests&&s.guests[gid])||{};let st=s.stage;if(st==='idle')st=gid?(G.stage||'arrived'):'idle';
+ return {...s,stage:st,condition:{...s.condition,...(G.condition||{})},cheer:{...s.cheer,...(G.cheer||{})},changed:G.changed||[],booking:G.booking||s.booking,feedback:G.feedback||null,gstage:G.stage};}
+function buildM(s){const gs=guestsOf(s);
+ if(!gs.length){M=[JH,...VIRT];SELG=null;return;}
+ M=[...gs.map(g=>{const o=GOBJ[g.id]||(GOBJ[g.id]={loc:'도쿄',cond:62,w:'16.5kg',cheer:'조용히',memo:'도쿄 원격',hr:124+Math.floor(Math.random()*10),me:1,gid:g.id});o.n=g.name;return o;}),...VIRT.slice(0,Math.max(2,11-gs.length))];
+ if(!SELG||!gs.find(g=>g.id===SELG))SELG=gs[0].id;}
+const selName=()=>{const g=S&&S.guests&&SELG&&S.guests[SELG];return g&&g.name;};
 const av=m=>m.img?`<img class="av" src="${m.img}">`:`<span class="av">${m.n[0]}</span>`;
 let S=null,sim={},alertShown=false,focusOpen=false;
 
@@ -221,14 +231,16 @@ function jhStatus(s){
  if(s.stage==='prepared')return s.changed.length?`<span class="tag m new">${s.changed.join('·')} 변경</span>`:'<span class="tag m">설정 확인</span>';
  return '<span class="tag m">입장함</span>';
 }
-function renderPrep(s){
- const booked=!['idle','arrived'].includes(s.stage);
- $('kBook').innerHTML=`${booked?11:10}<small>/ 11명</small>`;$('kRemote').textContent=booked?2:1;
- const jh=M[0];const cheer=s.cheer.mode;const cond=s.condition.body==='좀 피곤해요'?52:s.condition.body==='개운해요'?78:62;
- $('kAdj').innerHTML=`${s.condition.body==='개운해요'?1:2}<small>명</small>`;
+function renderPrep(raw){
+ const gs=guestsOf(raw);const isB=g=>!['idle','arrived'].includes(gv(raw,g.id).stage);const nb=gs.length?gs.filter(isB).length:(['idle','arrived'].includes(raw.stage)?0:1);
+ const virt=M.filter(m=>!m.me).length;
+ $('kBook').innerHTML=`${virt+nb}<small>/ ${M.length}명</small>`;$('kRemote').textContent=1+nb;
+ $('kAdj').innerHTML=`${1+M.filter(m=>m.me).filter(m=>gv(raw,m.gid).condition.body!=='개운해요').length}<small>명</small>`;
+ const s=gv(raw,SELG);const booked=!['idle','arrived'].includes(s.stage);
  $('prepT').innerHTML=`<tr><th>회원</th><th>참여</th><th>컨디션</th><th>추천 시작 무게</th><th>응원</th><th>AI 메모</th><th></th></tr>`+M.map(m=>{
-  const me=m.me;const c=me?cond:m.cond;const w=me?(s.condition.body==='좀 피곤해요'?'15kg':s.condition.body==='개운해요'?'17.5kg':'16.5kg'):m.w;
-  return `<tr class="${me?'me':''}" style="${me&&!booked?'opacity:.45':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num">${c}<span class="hrbar"><i style="width:${c}%" class="${c<60?'hot':''}"></i></span></td><td class="num">${w}</td><td>${me?cheer:m.cheer}</td><td style="color:var(--sub);font-size:15px">${me?(s.condition.body==='좀 피곤해요'?'피곤함 · 강도 낮추기':m.memo):m.memo}</td><td>${me?jhStatus(s):''}</td></tr>`;}).join('');
+  const me=m.me;const s=me?gv(raw,m.gid):raw;const booked=!['idle','arrived'].includes(s.stage);const cheer=s.cheer.mode;const cond=s.condition.body==='좀 피곤해요'?52:s.condition.body==='개운해요'?78:62;
+  const c=me?cond:m.cond;const w=me?(s.condition.body==='좀 피곤해요'?'15kg':s.condition.body==='개운해요'?'17.5kg':'16.5kg'):m.w;
+  return `<tr class="${me?'me':''}" ${m.gid?`data-gid="${m.gid}"`:''} style="${me&&!booked?'opacity:.45;':''}${m.gid?'cursor:pointer;':''}${m.gid&&m.gid===SELG&&gs.length>1?'outline:2px solid var(--mint);outline-offset:-2px;':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num">${c}<span class="hrbar"><i style="width:${c}%" class="${c<60?'hot':''}"></i></span></td><td class="num">${w}</td><td>${me?cheer:m.cheer}</td><td style="color:var(--sub);font-size:15px">${me?(s.condition.body==='좀 피곤해요'?'피곤함 · 강도 낮추기':m.memo):m.memo}</td><td>${me?jhStatus(s):''}</td></tr>`;}).join('');
  const h=s.cheer;
  $('jhCard').innerHTML=`<h4>원격 참여 회원 · AI 분석</h4><div class="pp"><img src="img/p_jh.png"><div><b>정현</b><span>${booked?`${s.booking?.time||'19:00'} 예약 · 도쿄 원격 존 신주쿠`:'아직 예약 전 · 도쿄 출장 중'}</span></div></div>
   <div style="margin-top:14px"><div class="mrow"><span class="k">수면 · 회복</span><span class="v">${s.condition.sleep} · 64</span></div>
@@ -242,25 +254,27 @@ function simTick(){M.forEach((m,i)=>{if(m.me)return;const t=Date.now()/1000;m.li
 function renderLive(s){
  const el=Math.max(0,Math.floor((Date.now()-s.liveStart)/1000));$('kTime').textContent=Math.floor(el/60)+':'+String(el%60).padStart(2,'0');
  $('kProg').innerHTML=Math.min(100,Math.round(el/1200*100))+'<small>%</small>';
- const bo=s.booth||{};const jhHr=bo.hr||128;M[0].liveHr=jhHr;M[0].reps=Object.values(bo.reps||{}).reduce((a,b)=>a+b,0);
+ const bo=s.booth||{};const jhHr=bo.hr||128;const bReps=Object.values(bo.reps||{}).reduce((a,b)=>a+b,0);
+ M.filter(m=>m.me).forEach((m,k)=>{m.liveHr=jhHr+(k?((k*7)%11)-5:0);m.reps=Math.max(0,bReps-(k?k%3:0));});
+ const selM=M.find(m=>m.me&&m.gid===SELG)||M[0];
  const avg=Math.round(M.reduce((a,m)=>a+(m.liveHr||m.hr),0)/M.length);$('kHr').innerHTML=avg+'<small>bpm</small>';
  $('kCheer').innerHTML=(3+s.coachMsgs.length)+'<small>개</small>';
  $('liveT').innerHTML=`<tr><th>회원</th><th>참여</th><th>심박</th><th>횟수</th><th>상태</th></tr>`+M.map(m=>{const hr=m.liveHr||m.hr;const hot=hr>172;
   let st='<span class="tag">좋음</span>';if(m.me){st=bo.last&&Date.now()-bo.last.t<8000?`<span class="tag r">${bo.last.label}</span>`:'<span class="tag m">원격 · 부스 카메라</span>';}else if(hot)st='<span class="tag r">심박 높음</span>';else if(m.n==='도현')st='<span class="tag w">페이스 느림</span>';
-  return `<tr class="${m.me?'me':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num" style="${hot?'color:var(--red)':''}">${hr}<span class="hrbar"><i style="width:${Math.min(100,(hr-90)/100*100)}%" class="${hot?'hot':''}"></i></span></td><td class="num">${m.reps||0}</td><td>${st}</td></tr>`;}).join('');
+  return `<tr class="${m.me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num" style="${hot?'color:var(--red)':''}">${hr}<span class="hrbar"><i style="width:${Math.min(100,(hr-90)/100*100)}%" class="${hot?'hot':''}"></i></span></td><td class="num">${m.reps||0}</td><td>${st}</td></tr>`;}).join('');
  const err=bo.last&&Date.now()-bo.last.t<8000?bo.last.label:null;
  const minHr=M.find(m=>m.n==='민서').liveHr;
  $('priL').innerHTML=[
-  {top:1,n:'정현 · 도쿄 원격',p:err?`부스 카메라: ${err}`:'원격이라 자세 확인이 필요해요',btn:1},
+  {top:1,n:'정현 · 도쿄 원격',p:err?`부스 카메라: ${err}`:(M.filter(m=>m.me).length>1?`도쿄 원격 ${M.filter(m=>m.me).length}명 · 자세 확인이 필요해요`:'원격이라 자세 확인이 필요해요'),btn:1},
   {n:'민서 · 서울',p:`심박 ${minHr}bpm · 오늘 컨디션 58`},
   {n:'도현 · 서울',p:'라운드 페이스가 반 평균보다 느려요'},
  ].map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}</b><p>${r.p}</p></div>${r.btn?'<button class="ghost" data-focus>보기</button>':''}</div>`).join('');
  if(!alertShown&&(err||el>=8)){alertShown=true;$('alert').classList.add('on');}
  if(err)$('alertP').textContent='부스 카메라가 잡았어요 · '+err;
  // 개인 패널
- $('fHr').innerHTML=jhHr+'<small>bpm</small>';$('fEx').textContent=bo.cur||'숄더 프레스';
+ $('fHr').innerHTML=(selM.liveHr||jhHr)+'<small>bpm</small>';$('fEx').textContent=bo.cur||'숄더 프레스';
  $('fReps').innerHTML=((bo.reps||{})[bo.curK||'press']||0)+'<small>회</small>';$('fGood').innerHTML=Object.values(bo.good||{}).reduce((a,b)=>a+b,0)+'<small>회</small>';
- $('fCheer').textContent=s.cheer.mode;
+ $('fCheer').textContent=gv(s,SELG).cheer.mode;
  const log=(bo.log||[]).slice(-6).reverse();
  $('fLog').innerHTML=log.length?log.map(l=>`<div><b style="font-weight:600;color:${l.bad?'var(--red)':'var(--t)'}">${l.text}</b><span>${l.at}</span></div>`).join(''):'<div><b style="font-weight:500;color:var(--sub)">부스 카메라 기록을 기다리는 중</b><span></span></div>';
 }
@@ -275,8 +289,8 @@ function renderEnd(s){
  const st=stats(s);$('endHs').textContent=`${s.booking?.date||'11월 9일 월요일'} · ${s.booking?.time||'19:00'} · 코멘트가 필요한 회원에게 리포트를 보내요`;
  $('kGoodR').innerHTML=(st.reps?Math.round(st.good/st.reps*100):82)+'<small>%</small>';
  $('endT').innerHTML=`<tr><th>회원</th><th>참여</th><th>완주</th><th>평균 심박</th><th>좋은 자세</th><th>리포트</th></tr>`+M.map((m,i)=>{const me=m.me;const gr=me?(st.reps?Math.round(st.good/st.reps*100):0):[0,86,90,84,78,64,88,92,85,81,87][i];
-  const need=me||m.n==='민서';const sent=me&&['sent','done'].includes(s.stage);
-  return `<tr class="${me?'me':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(s.stage==='done'?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
+  const need=me||m.n==='민서';const sent=me&&['sent','done'].includes(s.stage);const gdone=me&&(m.gid?gv(s,m.gid).gstage==='done':s.stage==='done');
+  return `<tr class="${me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(gdone?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
  const top=st.errs[0];
  $('autoSum').innerHTML=`<div class="mrow"><span class="k">총 횟수 · 좋은 자세</span><span class="v">${st.reps}회 · ${st.good}회</span></div>${st.ex.map(e=>`<div class="mrow"><span class="k">${e.name}</span><span class="v">${e.reps}회 (좋은 자세 ${e.good})</span></div>`).join('')}<div class="mrow"><span class="k">가장 많이 짚은 곳</span><span class="v">${top?`${top[0]} ${top[1]}번`:'없음'}</span></div>`;
  const sug=[
@@ -284,16 +298,19 @@ function renderEnd(s){
   `잠이 짧았던 날치고 페이스가 좋았어요. 다음 수업은 시작 무게를 원래대로 올려볼게요.`,
   `도쿄에서도 서울 반이랑 같은 리듬으로 움직였어요. 목요일 19:00 상체 수업에서 또 봐요!`];
  $('sug').innerHTML=sug.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
- const sent=['sent','done'].includes(s.stage);$('sendBtn').disabled=sent;$('sendBtn').textContent=s.stage==='done'?`정현님 확인 · "${s.feedback}"`:sent?'전송 완료 · 정현님 폰에 도착':'리포트 전송';
+ const sent=['sent','done'].includes(s.stage);$('sendBtn').disabled=sent;const ng=guestsOf(s).length;const sg=gv(s,SELG);
+ $('sendBtn').textContent=(sg.gstage==='done'||(!SELG&&s.stage==='done'))?`정현님 확인 · "${sg.feedback||s.feedback||''}"`:sent?(ng>1?`전송 완료 · ${ng}명 폰에 도착`:'전송 완료 · 정현님 폰에 도착'):(ng>1?`리포트 전송 · 원격 ${ng}명`:'리포트 전송');
 }
 
 /* ---------- 화면 전환 ---------- */
 const VIEW={idle:'vPrep',arrived:'vPrep',reserved:'vPrep',prepared:'vPrep',waiting:'vPrep',live:'vLive',ended:'vEnd',sent:'vEnd',done:'vEnd'};
 const CHIP={idle:'정현 접속 전',arrived:'정현 앱 열림',reserved:'정현 예약 완료',prepared:'정현 설정 확인',waiting:'정현 입장',live:'수업 진행 중',ended:'수업 종료',sent:'리포트 전송됨',done:'정현 리포트 확인'};
-function render(){if(!S)return;const s=S;
+function chipText(s){const gs=guestsOf(s);if(s.stage!=='idle'||!gs.length)return CHIP[s.stage]||'';const w=gs.filter(g=>g.stage==='waiting').length;
+ return gs.length===1?CHIP[gs[0].stage]||'':`회원 ${gs.length}명 접속 · ${w}명 입장`;}
+function render(){if(!S)return;const s=S;buildM(s);
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===VIEW[s.stage]));
- $('stChip').className='chipS'+(s.stage==='live'?' live':'');$('stChip').lastChild.textContent=CHIP[s.stage]||'';
- if(s.booking)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
+ $('stChip').className='chipS'+(s.stage==='live'?' live':'');$('stChip').lastChild.textContent=chipText(s);
+ const bk=s.booking||(guestsOf(s).find(g=>g.booking)||{}).booking;if(bk)$('clsLine').textContent=`${bk.time} · ${bk.cls} · 서울 본점 + 도쿄 원격`;else if(false)$('clsLine').textContent=`${s.booking.time} · ${s.booking.cls} · 서울 본점 + 도쿄 원격`;
  if(VIEW[s.stage]==='vPrep')renderPrep(s);
  if(s.stage==='live')renderLive(s);
  if(VIEW[s.stage]==='vEnd')renderEnd(s);
@@ -304,14 +321,15 @@ NOMA.connect((s,prev)=>{$('off').style.display='none';S=s;
  if(VIEW[s.stage]==='vEnd'&&prev&&VIEW[prev.stage]!=='vEnd')$('comment').value='';
  render();});
 setTimeout(()=>{if(QS.get('focus')&&S&&S.stage==='live'){$('focus').style.transition='none';$('focus').classList.add('on');$('alert').classList.remove('on');}if(QS.get('sug')!==null){const b=document.querySelectorAll('[data-sug]')[+QS.get('sug')];if(b)$('comment').value=decodeURIComponent(b.dataset.sug);}},300);
-setInterval(()=>{simTick();if(S&&S.stage==='live')renderLive(S);},1000);
+setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},1000);
 
 document.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now()});}
+ const gr=t.closest('[data-gid]');if(gr){SELG=gr.dataset.gid;if(S&&S.stage==='live'){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:SELG});}render();}
  if(t.id==='openFocus'||t.closest('[data-focus]')){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:true});}
  if(t.id==='closeFocus'){$('focus').classList.remove('on');NOMA.patch({focus:false});}
- if(t.dataset&&t.dataset.q){t.classList.add('sent');setTimeout(()=>t.classList.remove('sent'),800);NOMA.push('coachMsgs',{text:t.dataset.q,t:Date.now()});}
+ if(t.dataset&&t.dataset.q){t.classList.add('sent');setTimeout(()=>t.classList.remove('sent'),800);NOMA.push('coachMsgs',SELG?{text:t.dataset.q,t:Date.now(),to:SELG}:{text:t.dataset.q,t:Date.now()});}
  if(t.id==='endBtn'){await NOMA.patch({stage:'ended',focus:false});}
  if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);}
  if(t.id==='sendBtn'){const st=stats(S);const c=$('comment').value.trim()||'출장 중에도 끝까지 함께해줘서 고마워요. 목요일에 또 봐요!';
@@ -325,7 +343,7 @@ document.addEventListener('click',async e=>{
 // QR
 function makeQR(){if(!S||!window.QRCode)return;const url=NOMA.url(S)+'/m';$('qrImg').innerHTML='';new QRCode($('qrImg'),{text:url,width:320,height:320});$('qrUrl').textContent=url;}
 const qrWait=setInterval(()=>{if(S&&window.QRCode){makeQR();clearInterval(qrWait);}},300);
-if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.getElementById('stage'));
+if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.getElementById('stage'),selName);
 </script>
 </body>
 </html>

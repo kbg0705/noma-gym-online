@@ -146,7 +146,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="snack" id="snack"></div>
   <div class="off" id="off">연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id);
 const IC={
@@ -162,6 +162,15 @@ const IC={
  pen:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.9.85.85-2.9a2 2 0 0 1 .5-.85z"/></svg>',
  none:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>',
 };
+const RK='noma_me_'+(new URLSearchParams(location.search).get('room')||'main');
+let ME=null;try{ME=JSON.parse(sessionStorage.getItem(RK)||'null');}catch(e){}
+const GP=o=>NOMA.patch({guests:{[ME.id]:o}});
+// 이 폰 회원 기준으로 상태를 바꿔 봐요 (수업 전 단계·컨디션·완료는 회원마다 따로, 수업 시작·종료·리포트는 반 전체)
+function eff(r){const G=(ME&&r.guests&&r.guests[ME.id])||{};let st=r.stage;
+ if(['idle','arrived','reserved','prepared','waiting'].includes(st))st=G.stage||'arrived';
+ else if(st==='sent'||st==='done')st=G.stage==='done'?'done':'sent';
+ return {...r,stage:st,condition:{...r.condition,...(G.condition||{})},cheer:{...r.cheer,...(G.cheer||{})},changed:G.changed||[],booking:G.booking||null,feedback:G.feedback||null,
+  coachMsgs:(r.coachMsgs||[]).filter(m=>!m.to||(ME&&m.to===ME.id))};}
 let S=null,scr=null,draft=null,endPick='18시',pickTime=null;
 // 커뮤니티 상태 (이 폰 안에서만)
 let HI=false,CSEG='recv',SENT=[],THX=new Set(),QPICK='끝까지 멋졌어요';
@@ -320,7 +329,7 @@ function render(){if(!S)return;$('view').innerHTML=(V[scr]||V.idle)()+(TABBED[sc
 
 /* ---------- 버튼 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='nmIn'){const b=document.querySelector('[data-act="join"]');if(b)b.click();}});
-if(NOMA.nameSwap)NOMA.nameSwap(document.getElementById("view"));
+if(NOMA.nameSwap)NOMA.nameSwap(document.getElementById("view"),()=>ME&&ME.name);
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-act],[data-go],[data-end],[data-body],[data-mood],[data-mode],[data-tg],[data-feel],[data-tab],[data-cseg],[data-thx],[data-q]');if(!t){if(e.target.id==='sbg')closeSheet();return;}
  const d=t.dataset;
@@ -336,21 +345,21 @@ document.addEventListener('click',async e=>{
  if(d.tg){draft[d.tg]=!draft[d.tg];return render();}
  if(d.feel){draft=d.feel;return render();}
  switch(d.act){
-  case 'join':{const v=($('nmIn').value||'').trim().slice(0,8);if(!v){$('nmIn').focus();return;}await NOMA.patch({memberName:v,stage:'arrived'});go('arrive');break;}
-  case 'reserve':{const sl=SLOTS[endPick];await NOMA.patch({stage:'reserved',booking:{time:sl.time,cls:sl.cls,place:'노마짐 도쿄 원격 존 · 신주쿠 3번 룸'}});go('reserved');break;}
+  case 'join':{const v=($('nmIn').value||'').trim().slice(0,8);if(!v){$('nmIn').focus();return;}ME={id:Math.random().toString(36).slice(2,9),name:v};sessionStorage.setItem(RK,JSON.stringify(ME));await GP({name:v,t:Date.now(),stage:'arrived'});break;}
+  case 'reserve':{const sl=SLOTS[endPick];await GP({stage:'reserved',booking:{time:sl.time,cls:sl.cls,place:'노마짐 도쿄 원격 존 · 신주쿠 3번 룸'}});go('reserved');break;}
   case 'toPrepare':go('prepare');break;
   case 'toEdit':draft={...S.condition,...S.cheer};go('edit');break;
-  case 'keep':await NOMA.patch({stage:'prepared',changed:[]});go('ready');break;
+  case 'keep':await GP({stage:'prepared',changed:[]});go('ready');break;
   case 'saveEdit':{const ch=[];if(draft.body!==S.condition.body)ch.push('몸 상태');if(draft.mood!==S.condition.mood)ch.push('기분');if(draft.mode!==S.cheer.mode||draft.local!==S.cheer.local||draft.remote!==S.cheer.remote)ch.push('응원');
-   await NOMA.patch({stage:'prepared',condition:{body:draft.body,mood:draft.mood},cheer:{mode:draft.mode,local:draft.local,remote:draft.remote},changed:ch});go('ready');break;}
-  case 'enter':await NOMA.patch({stage:'waiting'});go('lobby');break;
+   await GP({stage:'prepared',condition:{body:draft.body,mood:draft.mood},cheer:{mode:draft.mode,local:draft.local,remote:draft.remote},changed:ch});go('ready');break;}
+  case 'enter':await GP({stage:'waiting'});go('lobby');break;
   case 'toDetail':go('detail');break;
   case 'toFeel':draft=null;go('feel');break;
   case 'hi':HI=!HI;render();if(HI)snack('지윤님에게 하이파이브를 보냈어요 🙌');break;
   case 'openSheet':openSheet();break;
   case 'sendCheer':{const txt=($('cin').value||QPICK).trim();SENT.push({who:'지윤',img:'img/p_jy.png',text:txt,when:'방금'});closeSheet();snack('지윤님에게 응원을 보냈어요');render();break;}
   case 'bookSame':snack('목 11/12 07:30 · 지윤님과 같은 수업을 예약했어요');break;
-  case 'finish':await NOMA.patch({stage:'done',feedback:draft||'딱 좋았어요'});go('home');break;
+  case 'finish':await GP({stage:'done',feedback:draft||'딱 좋았어요'});go('home');break;
  }
 });
 $('push').onclick=()=>{$('push').classList.remove('on');go('report');};
@@ -361,11 +370,14 @@ addEventListener('resize',fitPhone);fitPhone();
 /* ---------- 서버 상태에 맞추기 ---------- */
 const FROM_STAGE={idle:'name',arrived:'arrive',reserved:'reserved',prepared:'ready',waiting:'lobby',live:'live',ended:'ended',sent:'ended',done:'home'};
 let cmsgTimer;
-NOMA.connect((s,prev)=>{
- $('off').style.display='none';S=s;
- if(!prev){scr=s.stage==='idle'?'name':(FROM_STAGE[s.stage]||'arrive');if(s.stage==='sent'){scr='ended';setTimeout(()=>{$('push').classList.add('on');},600);}render();return;}
- if(s.stage==='idle'&&prev.stage!=='idle'){scr='name';render();return;}
- if(scr==='name'&&s.stage!=='idle'&&prev.stage==='idle'){go('arrive');return;}
+NOMA.connect((raw,rawPrev)=>{
+ $('off').style.display='none';
+ const mine=x=>!!(ME&&x&&x.guests&&x.guests[ME.id]);
+ if(ME&&!mine(raw)&&(!rawPrev||mine(rawPrev))){ME=null;sessionStorage.removeItem(RK);}
+ if(!ME){S=raw;if(scr!=='name'){scr='name';render();}return;}
+ if(!mine(raw))return;
+ const s=eff(raw),prev=mine(rawPrev)?eff(rawPrev):null;S=s;
+ if(!prev){scr=FROM_STAGE[s.stage]||'arrive';if(s.stage==='sent'){scr='ended';setTimeout(()=>{$('push').classList.add('on');},600);}render();return;}
  if(s.stage==='live'&&prev.stage!=='live'){go('live');return;}
  if(s.stage==='ended'&&prev.stage!=='ended'){go('ended');return;}
  if(s.stage==='sent'&&prev.stage!=='sent'){if(scr!=='ended')go('ended');setTimeout(()=>{$('push').classList.add('on');if(navigator.vibrate)navigator.vibrate(200);},500);return;}

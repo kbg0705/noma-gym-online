@@ -159,8 +159,8 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../common.js?v=3"></script>
-<script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body);});</script>
+<script src="../common.js?v=4"></script>
+<script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body,()=>NOMA.guests(NOMA.state).map(g=>g.name).slice(-3).join('·'));});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);
 const $=id=>document.getElementById(id);
@@ -466,7 +466,7 @@ const clk=()=>{const s=Math.max(0,Math.floor((Date.now()-LIVE0)/1000));return Ma
 function sync(extra){if(!CONNECTED||!window.NOMA)return;const reps={},good={},errs={};EXORDER.forEach(k=>{reps[k]=stats[k].reps;good[k]=stats[k].good;Object.entries(stats[k].errs).forEach(([l,n])=>errs[l]=(errs[l]||0)+n);});NOMA.patch({booth:{reps,good,errs,log:blog.slice(-20),...extra}});}
 setInterval(()=>{if(!CONNECTED||!['run','count','wait'].includes(mode))return;const el=(Date.now()-LIVE0)/1000;const hr=Math.round(112+Math.min(40,el/3)+6*Math.sin(el/2)+Math.random()*4);hrSum+=hr;hrN++;NOMA.patch({booth:{hr}});},2000);
 const INTRO={idle:['QR을 찍고 시작해요','폰으로 오늘 수업을 예약하면 이 화면이 같이 움직여요'],arrived:['폰에서 수업을 골라 주세요','예약하면 코치 화면에도 바로 보여요'],reserved:['예약 완료!','폰에서 컨디션과 응원 설정을 확인해 주세요'],prepared:['준비 끝','폰에서 입장하면 곧 시작해요'],waiting:['입장 완료 · 화면 앞에 서 주세요','코치가 수업을 시작하면 바로 시작돼요']};
-function setIntro(s){const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>카메라가 팔의 움직임을 읽고, 자세가 흐트러지면 고칠 곳을 짚어줘요.';
+function setIntro(s){s={...s,stage:NOMA.agg(s)};const t=INTRO[s.stage];if(!t)return;document.querySelector('#intro h1').innerHTML=t[0];document.querySelector('#intro .desc').innerHTML=t[1]+'<br>카메라가 팔의 움직임을 읽고, 자세가 흐트러지면 고칠 곳을 짚어줘요.';
   $('wt').textContent=s.stage==='waiting'?'소라 코치가 수업을 시작하길 기다리는 중':'정현님을 기다리는 중';$('qrBox').style.display=['idle','arrived'].includes(s.stage)?'block':'none';}
 let qrMade=false;
 if(window.NOMA)NOMA.connect((s,prev)=>{CONNECTED=true;
