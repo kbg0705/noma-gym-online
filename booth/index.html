@@ -153,12 +153,14 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
     <h1 id="dh">수고했어요!</h1>
     <table id="dtab"></table>
     <div class="tip" id="dt"></div>
-    <div class="hint" id="dhint">15초 뒤 처음 화면으로 돌아가요</div>
+    <button id="again">다시 하기</button>
+    <div class="hint">15초 뒤 처음 화면으로 돌아가요 · Space 다시 하기</div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../common.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA)NOMA.nameSwap(document.body);});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);
 const $=id=>document.getElementById(id);
@@ -383,7 +385,7 @@ function finish(){
   $('dh').textContent=reps&&good>=reps*0.8?'자세가 아주 좋아요!':'수고했어요!';
   $('dt').textContent=!reps?'다음엔 왼쪽 동작을 보면서 같이 따라 해봐요':top?`가장 많이 짚은 곳 · ${top[0]} (${top[1]}번)`:'흐트러진 곳 없이 끝까지 해냈어요';
   $('done').classList.remove('hide');say('수고했어요. 상체 2분 끝!',true);
-  const TIPS={};EXORDER.forEach(k=>{const e=Object.entries(stats[k].errs).sort((a,b)=>b[1]-a[1])[0];TIPS[k]=e?`'${e[0]}'가 ${e[1]}번 나왔어요`:'흐트러진 곳 없이 좋았어요';});sync({done:true,tips:TIPS,hrAvg:Math.round(hrSum/Math.max(1,hrN)),cur:'끝'});if(CONNECTED){$('dt').textContent+=' · 코치가 수업을 마치면 폰으로 리포트가 와요';}$('dhint').textContent=CONNECTED?'다음 순서는 소라 코치가 이어가요':'15초 뒤 처음 화면으로 돌아가요';
+  const TIPS={};EXORDER.forEach(k=>{const e=Object.entries(stats[k].errs).sort((a,b)=>b[1]-a[1])[0];TIPS[k]=e?`'${e[0]}'가 ${e[1]}번 나왔어요`:'흐트러진 곳 없이 좋았어요';});sync({done:true,tips:TIPS,hrAvg:Math.round(hrSum/Math.max(1,hrN)),cur:'끝'});if(CONNECTED){$('dt').textContent+=' · 코치가 수업을 마치면 폰으로 리포트가 와요';}
   clearTimeout(doneTimer);if(!CONNECTED)doneTimer=setTimeout(toIntro,15000);
 }
 function fillTL(total){let acc=0;[...$('tl').children].forEach((el,i)=>{const s=SEG[i].sec;el.firstChild.style.width=(clamp((total-acc)/s)*100)+'%';acc+=s;});}
@@ -393,8 +395,8 @@ async function begin(){
   try{if(!vid.srcObject)await startCam();}catch(e){$('err').style.display='block';$('err').textContent='카메라를 켜지 못했어요. 주소창에서 카메라를 허용해 주세요.';return;}
   await ready;show('양팔이 다 보이게 서 주세요','왼쪽 동작을 보면서 따라 하면 돼요',false,0);
 }
-$('start').onclick=begin;
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(mode==='intro')begin();}
+$('start').onclick=begin;$('again').onclick=()=>{toIntro();begin();};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(mode==='intro')begin();else if(mode==='done'){toIntro();begin();}}
   if(e.key==='r'||e.key==='R')toIntro();if(e.key==='m'||e.key==='M'){sound=!sound;setSnd();}
   if((e.key==='n'||e.key==='N')&&mode==='run')segStart-=cur.sec*1000;
   if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}});

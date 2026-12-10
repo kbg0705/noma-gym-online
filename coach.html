@@ -100,33 +100,6 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 #qr.on{display:flex}
 #qr .box{background:#fff;border-radius:24px;padding:32px;text-align:center;color:#111}
 #qr .box p{margin-top:16px;font-size:18px;font-weight:700}#qr .box small{display:block;margin-top:6px;color:#555;font-size:14px}
-/* 상태 표시 (점 + 글자) */
-.st{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--mute)}
-.st i{width:10px;height:10px;border-radius:50%;border:2px solid #3a3d44;flex:none}
-.st.wait{color:var(--sub)}.st.wait i{border-color:var(--warn);animation:bl 1.4s infinite}
-.st.in{color:var(--t)}.st.in i{border:0;background:var(--mint);box-shadow:0 0 0 4px rgba(71,224,212,.18)}
-.st.chg{color:var(--mintT)}.st.chg i{border:0;background:var(--mintT)}
-tr[data-sel]{cursor:pointer}tr[data-sel]:hover td{background:rgba(255,255,255,.035)}
-tr.sel td{background:rgba(71,224,212,.09)!important;box-shadow:inset 0 1px 0 rgba(71,224,212,.35),inset 0 -1px 0 rgba(71,224,212,.35)}
-tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--mint),inset 0 1px 0 rgba(71,224,212,.35),inset 0 -1px 0 rgba(71,224,212,.35)}
-tr.just td{animation:rowf 1.6s ease-out}@keyframes rowf{0%{background:rgba(71,224,212,.28)}}
-.wait-note{font-size:16px;color:var(--sub);text-align:center;margin-bottom:12px}
-.prih{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}.prih b{font-size:22px}.prih span{font-size:14px;color:var(--mute)}
-.p1{position:relative;border-radius:22px;padding:24px 26px;background:linear-gradient(135deg,rgba(71,224,212,.22),rgba(71,224,212,.05));border:2px solid var(--mint);animation:ring 1.8s ease-out infinite}
-.p1.red{background:linear-gradient(135deg,rgba(255,107,98,.28),rgba(255,107,98,.06));border-color:var(--red);animation:ringr 1.2s ease-out infinite}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(71,224,212,.45)}100%{box-shadow:0 0 0 22px rgba(71,224,212,0)}}
-@keyframes ringr{0%{box-shadow:0 0 0 0 rgba(255,107,98,.55)}100%{box-shadow:0 0 0 26px rgba(255,107,98,0)}}
-.p1 .top{display:flex;align-items:center;gap:18px}
-.p1 .rk{font-size:64px;font-weight:900;line-height:1;color:var(--mint);font-variant-numeric:tabular-nums}.p1.red .rk{color:var(--red)}
-.p1 .av{width:64px;height:64px;font-size:22px}
-.p1 b{font-size:30px;display:block}.p1 .why{font-size:19px;color:var(--t);margin-top:14px;font-weight:600}.p1 .sub2{font-size:15px;color:var(--t2);margin-top:4px}
-.p1 button{margin-top:16px;width:100%;height:56px;border-radius:14px;border:0;background:var(--mint);color:#06201d;font-size:20px;font-weight:800}.p1.red button{background:var(--red);color:#2a0b09}
-.p1.shake{animation:shake .5s,ringr 1.2s ease-out infinite}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-.pn{display:flex;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);opacity:.6;cursor:pointer}.pn:last-child{border-bottom:0}
-.pn .no{width:28px;font-size:20px;font-weight:800;color:var(--sub)}.pn b{font-size:17px}.pn p{font-size:14px;color:var(--sub)}
-.pm{display:flex;gap:10px;margin-top:12px}.pm input{flex:1;height:56px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--t);font:500 18px "Pretendard Variable",sans-serif;padding:0 18px;outline:none}.pm input:focus{border-color:rgba(71,224,212,.6)}
-.pm button{height:56px;padding:0 26px;border-radius:14px;border:0;background:var(--mint);color:#06201d;font-size:18px;font-weight:800}
-.sentl{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:150px;overflow:hidden}.sentl div{align-self:flex-end;max-width:90%;padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--msf);color:var(--mintT);font-size:16px;font-weight:600}
 #off{position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:14px;color:var(--warn);display:none}
 </style>
 </head>
@@ -144,19 +117,18 @@ tr.just td{animation:rowf 1.6s ease-out}@keyframes rowf{0%{background:rgba(71,22
 
   <!-- 1. 수업 준비 -->
   <div class="view" id="vPrep">
-    <div class="h">수업 준비</div><div class="hs">오늘 반 11명이에요. 회원을 누르면 오른쪽에서 자세히 볼 수 있어요</div>
+    <div class="h">수업 준비</div><div class="hs">AI가 오늘 반을 분석했어요. 회원이 설정을 바꾸면 바로 반영돼요</div>
     <div class="kpis">
-      <div class="kpi m"><div class="l">입장</div><div class="n" id="kBook">0<small>/ 11명</small></div></div>
+      <div class="kpi"><div class="l">예약</div><div class="n" id="kBook">10<small>/ 11명</small></div></div>
       <div class="kpi"><div class="l">현장 · 원격</div><div class="n">9<small>서울</small> <span id="kRemote">1</span><small>도쿄</small></div></div>
       <div class="kpi"><div class="l">반 평균 컨디션</div><div class="n">74<small>/ 100</small></div></div>
-      <div class="kpi"><div class="l">무게 낮춘 회원</div><div class="n" id="kAdj">2<small>명</small></div></div>
+      <div class="kpi m"><div class="l">강도 조절 추천</div><div class="n" id="kAdj">2<small>명</small></div></div>
     </div>
     <div class="cols">
       <div class="left"><table id="prepT"></table></div>
       <div class="right">
         <div class="panel" id="jhCard"></div>
         <div style="flex:1"></div>
-        <div class="wait-note" id="waitNote"></div>
         <button class="big" id="startBtn">수업 시작</button>
       </div>
     </div>
@@ -174,20 +146,19 @@ tr.just td{animation:rowf 1.6s ease-out}@keyframes rowf{0%{background:rgba(71,22
     <div class="cols">
       <div class="left"><table id="liveT"></table></div>
       <div class="right">
-        <div class="panel" style="padding:22px"><div class="prih"><b>지금 먼저 볼 사람</b><span>AI 우선순위 · 실시간</span></div><div id="priL"></div></div>
-        <div id="alert" style="display:none"><p id="alertP"></p></div>
+        <div id="alert"><b>도쿄에 있는 정현님을 봐주세요</b><p id="alertP">원격이라 자세를 놓치기 쉬워요</p><button id="openFocus">정현 개인 패널 열기</button></div>
+        <div class="panel"><h4>AI 우선순위</h4><div id="priL"></div></div>
         <div style="flex:1"></div>
         <button class="big red" id="endBtn">수업 종료</button>
       </div>
     </div>
     <div id="focus">
-      <div class="hdr"><span id="fAv"></span><div><b id="fName">정현</b><span id="fLoc">도쿄 원격 존 · 신주쿠 3번 룸</span></div><div style="flex:1"></div><button class="ghost" id="closeFocus">전체로 돌아가기</button></div>
+      <div class="hdr"><img src="img/p_jh.png"><div><b>정현</b><span>도쿄 원격 존 · 신주쿠 3번 룸 · 응원 <em id="fCheer" style="font-style:normal"></em></span></div><div style="flex:1"></div><button class="ghost" id="closeFocus">전체로 돌아가기</button></div>
       <div class="fk"><div><div class="l">심박</div><div class="n" id="fHr">128<small>bpm</small></div></div><div><div class="l" id="fEx">숄더 프레스</div><div class="n" id="fReps">0<small>회</small></div></div><div><div class="l">좋은 자세</div><div class="n" id="fGood" style="color:var(--mintT)">0<small>회</small></div></div></div>
-      <div style="margin-top:26px;font-size:15px;color:var(--sub);font-weight:600" id="fLogT">자세 기록</div>
+      <div style="margin-top:26px;font-size:15px;color:var(--sub);font-weight:600">자세 피드백 기록 · 부스 카메라</div>
       <div class="log" id="fLog"></div>
-      <div style="font-size:15px;color:var(--sub);font-weight:600" id="pmT">개인 채널</div>
-      <div class="sentl" id="pmList"></div>
-      <div class="pm"><input id="pmIn" maxlength="60" autocomplete="off"><button id="pmSend">보내기</button></div>
+      <div style="font-size:15px;color:var(--sub);font-weight:600">정현 폰으로 바로 보내기</div>
+      <div class="qm" id="qm"></div>
     </div>
   </div>
 
@@ -204,10 +175,11 @@ tr.just td{animation:rowf 1.6s ease-out}@keyframes rowf{0%{background:rgba(71,22
       <div class="left"><table id="endT"></table></div>
       <div class="right">
         <div class="panel" style="flex:1;display:flex;flex-direction:column" id="repPanel">
-          <div class="pp" id="endPP"></div>
+          <div class="pp"><img src="img/p_jh.png"><div><b>정현 리포트</b><span>도쿄 원격 · 자동 요약에 코치 코멘트를 더해요</span></div></div>
           <div id="autoSum" style="margin-top:16px"></div>
-          <div style="font-size:15px;color:var(--sub);font-weight:600;margin:16px 0 10px" id="endChT">개인 채널로 한마디</div>
-          <textarea id="comment"></textarea>
+          <div style="font-size:15px;color:var(--sub);font-weight:600;margin-top:14px">AI 추천 코멘트</div>
+          <div class="sug" id="sug"></div>
+          <textarea id="comment" placeholder="정현님에게 남길 코멘트"></textarea>
           <div style="flex:1"></div>
           <button class="big" id="sendBtn" style="margin-top:16px">리포트 전송</button>
         </div>
@@ -240,46 +212,29 @@ const M=[
  {n:'준호',loc:'서울',cond:82,w:'17.5kg',cheer:'함께',memo:'좋음',hr:137},
 ];
 const av=m=>m.img?`<img class="av" src="${m.img}">`:`<span class="av">${m.n[0]}</span>`;
-let S=null,sim={},alertShown=false,focusOpen=false,SEL=0,prepT0=null,lastTop='',SENTTO={},PM={};
-const ARR=i=>1500+i*900; // 정현 예약 뒤 다른 회원이 차례로 들어오는 시간(ms)
-const entered=i=>i===0?!!S&&['waiting','live','ended','sent','done'].includes(S.stage):!!prepT0&&Date.now()-prepT0>ARR(i);
-const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,sim={},alertShown=false,focusOpen=false;
 
 /* ---------- 준비 ---------- */
 function jhStatus(s){
- if(s.stage==='idle')return '<span class="st">앱 열기 전</span>';
- if(s.stage==='arrived')return '<span class="st">수업 고르는 중</span>';
- if(s.stage==='reserved')return s.changed.length?`<span class="st chg"><i></i>${s.changed.join('·')} 바꿈</span>`:'<span class="st wait"><i></i>예약함 · 컨디션 확인 중</span>';
- if(s.stage==='prepared')return s.changed.length?`<span class="st chg"><i></i>${s.changed.join('·')} 바꿈 · 입장 전</span>`:'<span class="st wait"><i></i>입장 전</span>';
- return '<span class="st in"><i></i>입장</span>';
+ if(s.stage==='idle'||s.stage==='arrived')return '<span class="tag">예약 전</span>';
+ if(s.stage==='reserved')return '<span class="tag m new">방금 예약</span>';
+ if(s.stage==='prepared')return s.changed.length?`<span class="tag m new">${s.changed.join('·')} 변경</span>`:'<span class="tag m">설정 확인</span>';
+ return '<span class="tag m">입장함</span>';
 }
-function stCell(i,s){if(i===0)return jhStatus(s);return entered(i)?'<span class="st in"><i></i>입장</span>':(prepT0?'<span class="st wait"><i></i>오는 중</span>':'<span class="st">입장 전</span>');}
-function detail(i,s){const m=M[i];
- if(i===0){const booked=!['idle','arrived'].includes(s.stage);const h=s.cheer;return `<h4>회원 상세</h4><div class="pp"><img src="img/p_jh.png"><div><b>정현</b><span>${booked?`${s.booking?.time||'19:00'} 예약 · 도쿄 원격 존 신주쿠`:'아직 예약 전 · 도쿄 출장 중'}</span></div></div>
-  <div style="margin-top:14px"><div class="mrow"><span class="k">수면 · 안정 심박</span><span class="v">${s.condition.sleep} · 64</span></div>
-  <div class="mrow"><span class="k">몸 상태 · 기분</span><span class="v">${escH(s.condition.body)} · ${escH(s.condition.mood)}</span></div>
-  <div class="mrow"><span class="k">응원 받는 방법</span><span class="v">${escH(h.mode)}${h.mode!=='받지 않기'?` · ${[h.local&&'현장',h.remote&&'원격'].filter(Boolean).join('·')}`:''}</span></div>
-  <div class="mrow"><span class="k">상태</span><span class="v">${jhStatus(s)}</span></div></div>
-  <p style="font-size:16px;color:var(--t2);margin-top:14px;line-height:1.55">출장 3일째, 잠이 짧았어요. 시작 무게를 1kg 낮춰 뒀어요. 원격이라 중간에 한 번 개인 채널로 봐 주세요</p>`;}
- return `<h4>회원 상세</h4><div class="pp">${m.img?`<img src="${m.img}">`:`<span class="av" style="width:64px;height:64px;font-size:24px">${m.n[0]}</span>`}<div><b>${m.n}</b><span>${m.loc==='도쿄'?'도쿄 원격 존':'서울 본점 현장'} · 시작 무게 ${m.w}</span></div></div>
-  <div style="margin-top:14px"><div class="mrow"><span class="k">컨디션</span><span class="v">${m.cond} / 100</span></div>
-  <div class="mrow"><span class="k">응원 받는 방법</span><span class="v">${m.cheer}</span></div>
-  <div class="mrow"><span class="k">메모</span><span class="v">${m.memo}</span></div>
-  <div class="mrow"><span class="k">상태</span><span class="v">${stCell(i,s)}</span></div></div>`;}
 function renderPrep(s){
  const booked=!['idle','arrived'].includes(s.stage);
- if(booked&&!prepT0)prepT0=Date.now();if(!booked)prepT0=null;
- const n=M.filter((m,i)=>entered(i)).length;
- $('kBook').innerHTML=`${n}<small>/ 11명</small>`;$('kRemote').textContent=booked?2:1;
- const cond=s.condition.body==='좀 피곤해요'?52:s.condition.body==='개운해요'?78:62;
+ $('kBook').innerHTML=`${booked?11:10}<small>/ 11명</small>`;$('kRemote').textContent=booked?2:1;
+ const jh=M[0];const cheer=s.cheer.mode;const cond=s.condition.body==='좀 피곤해요'?52:s.condition.body==='개운해요'?78:62;
  $('kAdj').innerHTML=`${s.condition.body==='개운해요'?1:2}<small>명</small>`;
- $('prepT').innerHTML=`<tr><th>회원</th><th>참여</th><th>컨디션</th><th>시작 무게</th><th>응원</th><th>메모</th><th>상태</th></tr>`+M.map((m,i)=>{
+ $('prepT').innerHTML=`<tr><th>회원</th><th>참여</th><th>컨디션</th><th>추천 시작 무게</th><th>응원</th><th>AI 메모</th><th></th></tr>`+M.map(m=>{
   const me=m.me;const c=me?cond:m.cond;const w=me?(s.condition.body==='좀 피곤해요'?'15kg':s.condition.body==='개운해요'?'17.5kg':'16.5kg'):m.w;
-  const inNow=entered(i);const just=inNow&&!m._in;m._in=inNow?1:0;
-  return `<tr data-sel="${i}" class="${i===SEL?'sel':''}${just?' just':''}" style="${me&&!booked?'opacity:.45':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num">${c}<span class="hrbar"><i style="width:${c}%" class="${c<60?'hot':''}"></i></span></td><td class="num">${w}</td><td>${me?escH(s.cheer.mode):m.cheer}</td><td style="color:var(--sub);font-size:15px">${me?(s.condition.body==='좀 피곤해요'?'피곤함 · 강도 낮추기':m.memo):m.memo}</td><td>${stCell(i,s)}</td></tr>`;}).join('');
- $('jhCard').innerHTML=detail(SEL,s);
- const all=n===11;$('startBtn').disabled=!all;
- $('waitNote').textContent=all?'모두 들어왔어요':!booked?'정현님이 예약하면 반이 모이기 시작해요':!entered(0)?`정현님 입장을 기다리는 중 · ${n}/11명`:`나머지 회원이 들어오는 중 · ${n}/11명`;
+  return `<tr class="${me?'me':''}" style="${me&&!booked?'opacity:.45':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num">${c}<span class="hrbar"><i style="width:${c}%" class="${c<60?'hot':''}"></i></span></td><td class="num">${w}</td><td>${me?cheer:m.cheer}</td><td style="color:var(--sub);font-size:15px">${me?(s.condition.body==='좀 피곤해요'?'피곤함 · 강도 낮추기':m.memo):m.memo}</td><td>${me?jhStatus(s):''}</td></tr>`;}).join('');
+ const h=s.cheer;
+ $('jhCard').innerHTML=`<h4>원격 참여 회원 · AI 분석</h4><div class="pp"><img src="img/p_jh.png"><div><b>정현</b><span>${booked?`${s.booking?.time||'19:00'} 예약 · 도쿄 원격 존 신주쿠`:'아직 예약 전 · 도쿄 출장 중'}</span></div></div>
+  <div style="margin-top:14px"><div class="mrow"><span class="k">수면 · 회복</span><span class="v">${s.condition.sleep} · 64</span></div>
+  <div class="mrow"><span class="k">몸 상태 · 기분</span><span class="v">${s.condition.body} · ${s.condition.mood}</span></div>
+  <div class="mrow"><span class="k">응원 받는 방법</span><span class="v">${h.mode}${h.mode!=='받지 않기'?` · ${[h.local&&'현장',h.remote&&'원격'].filter(Boolean).join('·')}`:''}</span></div></div>
+  <div class="ai">${AI}<span>출장 3일째라 수면이 짧아요. 시작 무게를 1kg 낮추고, 원격이라 자세를 놓치기 쉬우니 중간에 한 번 개인 패널로 봐주세요</span></div>`;
 }
 
 /* ---------- 진행 ---------- */
@@ -289,36 +244,28 @@ function renderLive(s){
  $('kProg').innerHTML=Math.min(100,Math.round(el/1200*100))+'<small>%</small>';
  const bo=s.booth||{};const jhHr=bo.hr||128;M[0].liveHr=jhHr;M[0].reps=Object.values(bo.reps||{}).reduce((a,b)=>a+b,0);
  const avg=Math.round(M.reduce((a,m)=>a+(m.liveHr||m.hr),0)/M.length);$('kHr').innerHTML=avg+'<small>bpm</small>';
- $('kCheer').innerHTML=(3+s.coachMsgs.length+(s.cheers||[]).length)+'<small>개</small>';
+ $('kCheer').innerHTML=(3+s.coachMsgs.length)+'<small>개</small>';
  $('liveT').innerHTML=`<tr><th>회원</th><th>참여</th><th>심박</th><th>횟수</th><th>상태</th></tr>`+M.map(m=>{const hr=m.liveHr||m.hr;const hot=hr>172;
-  let st='<span class="tag">좋음</span>';if(m.me){st=s.help&&!s.help.ack?'<span class="tag r">도움 요청</span>':bo.last&&Date.now()-bo.last.t<8000?`<span class="tag r">${bo.last.label}</span>`:'<span class="tag m">자세 좋음</span>';}else if(hot)st='<span class="tag r">심박 높음</span>';else if(m.n==='도현')st='<span class="tag w">페이스 느림</span>';
-  return `<tr data-sel="${M.indexOf(m)}" class="${M.indexOf(m)===SEL&&$('focus').classList.contains('on')?'sel':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num" style="${hot?'color:var(--red)':''}">${hr}<span class="hrbar"><i style="width:${Math.min(100,(hr-90)/100*100)}%" class="${hot?'hot':''}"></i></span></td><td class="num">${m.reps||0}</td><td>${st}</td></tr>`;}).join('');
+  let st='<span class="tag">좋음</span>';if(m.me){st=bo.last&&Date.now()-bo.last.t<8000?`<span class="tag r">${bo.last.label}</span>`:'<span class="tag m">원격 · 부스 카메라</span>';}else if(hot)st='<span class="tag r">심박 높음</span>';else if(m.n==='도현')st='<span class="tag w">페이스 느림</span>';
+  return `<tr class="${m.me?'me':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td class="num" style="${hot?'color:var(--red)':''}">${hr}<span class="hrbar"><i style="width:${Math.min(100,(hr-90)/100*100)}%" class="${hot?'hot':''}"></i></span></td><td class="num">${m.reps||0}</td><td>${st}</td></tr>`;}).join('');
  const err=bo.last&&Date.now()-bo.last.t<8000?bo.last.label:null;
  const minHr=M.find(m=>m.n==='민서').liveHr;
- const help=s.help&&!s.help.ack;
- const top=help?{i:0,red:1,why:'링을 눌러 도움을 요청했어요',sub:`심박 ${jhHr}bpm · 지금 개인 채널로 들어가 주세요`}:err?{i:0,red:1,why:`자세가 흐트러졌어요 · ${err}`,sub:'도쿄 원격이라 옆에서 잡아 줄 사람이 없어요'}:minHr>168?{i:5,red:1,why:`심박 ${minHr}bpm · 계속 올라가는 중`,sub:'오늘 컨디션 58 · 속도를 낮추게 해 주세요'}:{i:0,red:0,why:'원격이라 자세를 놓치기 쉬워요',sub:`심박 ${jhHr}bpm · ${M[0].reps||0}회 · 한 번 들여다봐 주세요`};
- const rest=[{i:5,p:`심박 ${minHr}bpm · 컨디션 58`},{i:4,p:'라운드 페이스가 반 평균보다 느려요'},{i:0,p:'원격 · 자세 확인 필요'}].filter(r=>r.i!==top.i).slice(0,2);
- const key=top.i+':'+top.red+':'+(help?1:0);
- $('priL').innerHTML=`<div class="p1${top.red?' red':''}${key!==lastTop&&lastTop?' shake':''}"><div class="top"><span class="rk">1</span>${av(M[top.i])}<div><b>${M[top.i].n}</b><span style="font-size:15px;color:var(--t2)">${M[top.i].loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></div></div><div class="why">${escH(top.why)}</div><div class="sub2">${escH(top.sub)}</div><button data-open="${top.i}">${M[top.i].n} 개인 채널 열기</button></div>`+
-  rest.map((r,k)=>`<div class="pn" data-open="${r.i}"><span class="no">${k+2}</span>${av(M[r.i])}<div><b>${M[r.i].n}</b><p>${escH(r.p)}</p></div></div>`).join('');
- lastTop=key;
- renderFocus(s,bo,jhHr);
+ $('priL').innerHTML=[
+  {top:1,n:'정현 · 도쿄 원격',p:err?`부스 카메라: ${err}`:'원격이라 자세 확인이 필요해요',btn:1},
+  {n:'민서 · 서울',p:`심박 ${minHr}bpm · 오늘 컨디션 58`},
+  {n:'도현 · 서울',p:'라운드 페이스가 반 평균보다 느려요'},
+ ].map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}</b><p>${r.p}</p></div>${r.btn?'<button class="ghost" data-focus>보기</button>':''}</div>`).join('');
+ if(!alertShown&&(err||el>=8)){alertShown=true;$('alert').classList.add('on');}
+ if(err)$('alertP').textContent='부스 카메라가 잡았어요 · '+err;
+ // 개인 패널
+ $('fHr').innerHTML=jhHr+'<small>bpm</small>';$('fEx').textContent=bo.cur||'숄더 프레스';
+ $('fReps').innerHTML=((bo.reps||{})[bo.curK||'press']||0)+'<small>회</small>';$('fGood').innerHTML=Object.values(bo.good||{}).reduce((a,b)=>a+b,0)+'<small>회</small>';
+ $('fCheer').textContent=s.cheer.mode;
+ const log=(bo.log||[]).slice(-6).reverse();
+ $('fLog').innerHTML=log.length?log.map(l=>`<div><b style="font-weight:600;color:${l.bad?'var(--red)':'var(--t)'}">${l.text}</b><span>${l.at}</span></div>`).join(''):'<div><b style="font-weight:500;color:var(--sub)">부스 카메라 기록을 기다리는 중</b><span></span></div>';
 }
-function renderFocus(s,bo,jhHr){const m=M[SEL];const me=SEL===0;
- $('fAv').innerHTML=m.img?`<img src="${m.img}">`:`<span class="av" style="width:76px;height:76px;font-size:28px;box-shadow:0 0 0 3px var(--mint)">${m.n[0]}</span>`;
- $('fName').textContent=m.n;$('fLoc').textContent=me?`도쿄 원격 존 · 신주쿠 3번 룸 · 응원 ${s.cheer.mode}`:`${m.loc==='도쿄'?'도쿄 원격 존':'서울 본점 현장'} · 응원 ${m.cheer}`;
- const hr=me?jhHr:(m.liveHr||m.hr);$('fHr').innerHTML=hr+'<small>bpm</small>';
- $('fEx').textContent=me?(bo.cur||'숄더 프레스'):'오늘 횟수';
- $('fReps').innerHTML=(me?((bo.reps||{})[bo.curK||'press']||0):(m.reps||0))+'<small>회</small>';
- $('fGood').innerHTML=(me?Object.values(bo.good||{}).reduce((a,b)=>a+b,0):Math.round((m.reps||0)*.85))+'<small>회</small>';
- $('fLogT').textContent=me?'자세 기록 · 도쿄 원격 존':'자세 기록 · 서울 현장';
- const log=me?(bo.log||[]).slice(-6).reverse():[];
- $('fLog').innerHTML=me?(log.length?log.map(l=>`<div><b style="font-weight:600;color:${l.bad?'var(--red)':'var(--t)'}">${escH(l.text)}</b><span>${escH(l.at)}</span></div>`).join(''):'<div><b style="font-weight:500;color:var(--sub)">아직 기록이 없어요</b><span></span></div>'):'<div><b style="font-weight:500;color:var(--sub)">현장에서 하나 코치가 옆에서 보고 있어요</b><span></span></div>';
- $('pmT').textContent=`${m.n}님 개인 채널 · ${me?'폰으로 바로 가요':'이어폰으로 바로 가요'}`;
- const L=me?(s.coachMsgs||[]).map(x=>x.text):(PM[SEL]||[]);
- $('pmList').innerHTML=L.slice(-3).map(t=>`<div>${escH(t)}</div>`).join('');
- const inp=$('pmIn');if(inp.dataset.for!==String(SEL)){inp.dataset.for=SEL;inp.value='';inp.placeholder=`${m.n}님에게 한마디`;}
-}
+const QUICK=['왼팔을 조금 더 높이','좋아요, 그대로!','호흡 천천히 가져가요','마지막까지 같이 가요','하이파이브 🙌'];
+$('qm').innerHTML=QUICK.map(q=>`<button data-q="${q}">${q}</button>`).join('');
 
 /* ---------- 결과 ---------- */
 function stats(s){const bo=s.booth||{};const reps=Object.values(bo.reps||{}).reduce((a,b)=>a+b,0),good=Object.values(bo.good||{}).reduce((a,b)=>a+b,0);
@@ -328,16 +275,16 @@ function renderEnd(s){
  const st=stats(s);$('endHs').textContent=`${s.booking?.date||'11월 9일 월요일'} · ${s.booking?.time||'19:00'} · 코멘트가 필요한 회원에게 리포트를 보내요`;
  $('kGoodR').innerHTML=(st.reps?Math.round(st.good/st.reps*100):82)+'<small>%</small>';
  $('endT').innerHTML=`<tr><th>회원</th><th>참여</th><th>완주</th><th>평균 심박</th><th>좋은 자세</th><th>리포트</th></tr>`+M.map((m,i)=>{const me=m.me;const gr=me?(st.reps?Math.round(st.good/st.reps*100):0):[0,86,90,84,78,64,88,92,85,81,87][i];
-  const need=me||m.n==='민서';const sent=me?['sent','done'].includes(s.stage):!!SENTTO[i];
-  return `<tr data-sel="${i}" class="${i===SEL?'sel':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(s.stage==='done'?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
- const top=st.errs[0];const m=M[SEL];const me=SEL===0;
- $('endPP').innerHTML=`${m.img?`<img src="${m.img}">`:`<span class="av" style="width:64px;height:64px;font-size:24px">${m.n[0]}</span>`}<div><b>${m.n} 리포트</b><span>${m.loc==='도쿄'?'도쿄 원격':'서울 현장'} · 오늘 기록에 코치 한마디를 더해 보내요</span></div>`;
- $('autoSum').innerHTML=me?`<div class="mrow"><span class="k">총 횟수 · 좋은 자세</span><span class="v">${st.reps}회 · ${st.good}회</span></div>${st.ex.map(e=>`<div class="mrow"><span class="k">${e.name}</span><span class="v">${e.reps}회 (좋은 자세 ${e.good})</span></div>`).join('')}<div class="mrow"><span class="k">가장 많이 짚은 곳</span><span class="v">${top?`${escH(top[0])} ${top[1]}번`:'없음'}</span></div>`
-  :`<div class="mrow"><span class="k">완주</span><span class="v">완주</span></div><div class="mrow"><span class="k">평균 심박</span><span class="v">${m.hr+6}bpm</span></div><div class="mrow"><span class="k">메모</span><span class="v">${m.memo}</span></div>`;
- $('endChT').textContent=`${m.n}님 개인 채널로 한마디`;
- const c=$('comment');if(c.dataset.for!==String(SEL)){c.dataset.for=SEL;c.value='';}c.placeholder=`${m.n}님에게 직접 남길 말을 써 주세요`;
- const sent=me?['sent','done'].includes(s.stage):!!SENTTO[SEL];$('sendBtn').disabled=sent;
- $('sendBtn').textContent=me&&s.stage==='done'?`정현님 확인 · "${escH(s.feedback)}"`:sent?`전송 완료 · ${m.n}님 ${me?'폰에 도착':'에게 보냈어요'}`:`${m.n}님에게 보내기`;
+  const need=me||m.n==='민서';const sent=me&&['sent','done'].includes(s.stage);
+  return `<tr class="${me?'me':''}"><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄 원격':'서울 현장'}</span></td><td>완주</td><td class="num">${me?st.hr:m.hr+6}</td><td class="num">${gr}%</td><td>${sent?(s.stage==='done'?'<span class="tag m">확인함</span>':'<span class="tag m">전송됨</span>'):need?'<span class="tag w">코멘트 필요</span>':'<span class="tag">자동 전송</span>'}</td></tr>`;}).join('');
+ const top=st.errs[0];
+ $('autoSum').innerHTML=`<div class="mrow"><span class="k">총 횟수 · 좋은 자세</span><span class="v">${st.reps}회 · ${st.good}회</span></div>${st.ex.map(e=>`<div class="mrow"><span class="k">${e.name}</span><span class="v">${e.reps}회 (좋은 자세 ${e.good})</span></div>`).join('')}<div class="mrow"><span class="k">가장 많이 짚은 곳</span><span class="v">${top?`${top[0]} ${top[1]}번`:'없음'}</span></div>`;
+ const sug=[
+  `출장 중인데도 끝까지 함께해줘서 고마워요. ${top?`오늘은 '${top[0]}'가 ${top[1]}번 나왔는데, 다음엔 거울 보듯 양쪽을 맞춰봐요.`:'자세가 아주 안정적이었어요.'}`,
+  `잠이 짧았던 날치고 페이스가 좋았어요. 다음 수업은 시작 무게를 원래대로 올려볼게요.`,
+  `도쿄에서도 서울 반이랑 같은 리듬으로 움직였어요. 목요일 19:00 상체 수업에서 또 봐요!`];
+ $('sug').innerHTML=sug.map(t=>`<button data-sug="${encodeURIComponent(t)}">${t}</button>`).join('');
+ const sent=['sent','done'].includes(s.stage);$('sendBtn').disabled=sent;$('sendBtn').textContent=s.stage==='done'?`정현님 확인 · "${s.feedback}"`:sent?'전송 완료 · 정현님 폰에 도착':'리포트 전송';
 }
 
 /* ---------- 화면 전환 ---------- */
@@ -352,24 +299,22 @@ function render(){if(!S)return;const s=S;
  if(VIEW[s.stage]==='vEnd')renderEnd(s);
 }
 NOMA.connect((s,prev)=>{$('off').style.display='none';S=s;
- if(prev&&VIEW[prev.stage]!==VIEW[s.stage]){SEL=0;}if(s.stage==='idle'){SENTTO={};PM={};M.forEach(m=>m._in=0);}
  if(prev&&prev.stage!=='live'&&s.stage==='live'){alertShown=false;$('alert').classList.remove('on');}
  if(s.stage!=='live')$('focus').classList.remove('on');
  if(VIEW[s.stage]==='vEnd'&&prev&&VIEW[prev.stage]!=='vEnd')$('comment').value='';
  render();});
 setTimeout(()=>{if(QS.get('focus')&&S&&S.stage==='live'){$('focus').style.transition='none';$('focus').classList.add('on');$('alert').classList.remove('on');}if(QS.get('sug')!==null){const b=document.querySelectorAll('[data-sug]')[+QS.get('sug')];if(b)$('comment').value=decodeURIComponent(b.dataset.sug);}},300);
-setInterval(()=>{simTick();if(S&&S.stage==='live')renderLive(S);else if(S&&VIEW[S.stage]==='vPrep')renderPrep(S);},1000);
+setInterval(()=>{simTick();if(S&&S.stage==='live')renderLive(S);},1000);
 
 document.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now()});}
- const sel=t.closest('[data-sel]'),op=t.closest('[data-open]');
- if(sel||op){SEL=+(sel?sel.dataset.sel:op.dataset.open);if(S&&S.stage==='live'){$('focus').classList.add('on');if(SEL===0)NOMA.patch(S.help&&!S.help.ack?{focus:true,help:{ack:true}}:{focus:true});}render();}
- if(t.id==='pmSend'){const v=$('pmIn').value.trim();if(!v){$('pmIn').focus();return;}$('pmIn').value='';if(SEL===0)await NOMA.push('coachMsgs',{text:v,t:Date.now()});else{(PM[SEL]=PM[SEL]||[]).push(v);render();}}
- if(t.id==='closeFocus'){$('focus').classList.remove('on');if(SEL===0)NOMA.patch({focus:false});render();}
+ if(t.id==='openFocus'||t.closest('[data-focus]')){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:true});}
+ if(t.id==='closeFocus'){$('focus').classList.remove('on');NOMA.patch({focus:false});}
+ if(t.dataset&&t.dataset.q){t.classList.add('sent');setTimeout(()=>t.classList.remove('sent'),800);NOMA.push('coachMsgs',{text:t.dataset.q,t:Date.now()});}
  if(t.id==='endBtn'){await NOMA.patch({stage:'ended',focus:false});}
  if(t.dataset&&t.dataset.sug){$('comment').value=decodeURIComponent(t.dataset.sug);}
- if(t.id==='sendBtn'){const st=stats(S);const c=$('comment').value.trim();if(!c){$('comment').focus();return;}if(SEL!==0){SENTTO[SEL]=1;render();return;}
+ if(t.id==='sendBtn'){const st=stats(S);const c=$('comment').value.trim()||'출장 중에도 끝까지 함께해줘서 고마워요. 목요일에 또 봐요!';
   await NOMA.patch({stage:'sent',report:{title:'도쿄에서도 끝까지 완주했어요',comment:c,stats:{reps:st.reps,good:st.good,hr:st.hr},
    ex:st.ex.map(e=>({...e,tip:(S.booth?.tips||{})[e.k]||''})),
    cheers:[{from:'지윤',img:'img/p_jy.png',text:'도쿄에서도 화이팅!',when:'1라운드'},{from:'강민',text:'마지막까지 같이 가요',when:'3라운드'},...S.coachMsgs.slice(-2).map(m=>({from:'소라 코치',img:'img/p_sr.png',text:m.text,when:'수업 중'}))]}});}
@@ -377,10 +322,10 @@ document.addEventListener('click',async e=>{
  if(t.id==='qrBtn'){$('qr').classList.add('on');}
  else if(t.closest('#qr')){$('qr').classList.remove('on');}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='pmIn')$('pmSend').click();});
 // QR
 function makeQR(){if(!S||!window.QRCode)return;const url=NOMA.url(S)+'/m';$('qrImg').innerHTML='';new QRCode($('qrImg'),{text:url,width:320,height:320});$('qrUrl').textContent=url;}
 const qrWait=setInterval(()=>{if(S&&window.QRCode){makeQR();clearInterval(qrWait);}},300);
+if(window.NOMA)NOMA.nameSwap(document.getElementById('stage'));
 </script>
 </body>
 </html>

@@ -45,24 +45,7 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
 .tg.on{background:var(--mint)}.tg.on::after{left:23px;background:var(--ink)}
 .ai{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--t2);line-height:1.5;margin-top:14px}
 .ai svg{flex:none;width:16px;height:16px;margin-top:2px}
-.note{font-size:14px;color:var(--sub);line-height:1.5;margin-top:14px}
-.with{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--t2)}.with .fs{display:flex}.with .fs img,.with .fs span{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid var(--bg,#111);margin-left:-8px;background:#2B2E35;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--t2)}.with .fs>:first-child{margin-left:0}
-.erow{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 0;border:0;border-bottom:1px solid var(--sf2);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
-.erow .k{color:var(--sub)}.erow .v{font-weight:600;display:flex;align-items:center;gap:6px}.erow .v i{font-style:normal;color:var(--sub);font-size:13px;transition:transform .2s}.erow.open .v i{transform:rotate(180deg)}
-.erow.chg .v{color:var(--mintT)}
-.epick{padding:4px 0 14px;border-bottom:1px solid var(--sf2)}
-.help{margin-top:18px;width:100%;border:1px solid rgba(255,181,71,.35);border-radius:16px;background:rgba(255,181,71,.08);color:var(--t);padding:14px 16px;display:flex;align-items:center;gap:12px;font:600 15px "Pretendard Variable",sans-serif;text-align:left;cursor:pointer}
-.help .ring{width:40px;height:40px;border-radius:50%;border:3px solid #FFB547;flex:none;display:flex;align-items:center;justify-content:center}.help .ring i{width:12px;height:12px;border-radius:50%;background:#FFB547}
-.help small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
-.help.sent{border-color:rgba(255,181,71,.6);background:rgba(255,181,71,.16)}.help.sent .ring{animation:pr 1s infinite}@keyframes pr{50%{transform:scale(.85)}}
-.help.ack{border-color:rgba(71,224,212,.5);background:rgba(71,224,212,.12)}.help.ack .ring{border-color:var(--mint)}.help.ack .ring i{background:var(--mint)}
-.cheerbar{margin-top:20px}.cheerbar .lbl{font-size:13px;color:var(--sub);margin-bottom:10px}
-.cheerbar .ppl{display:flex;gap:10px}
-.cheerbar button{flex:1;border:0;border-radius:14px;background:var(--sf);color:var(--t);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px "Pretendard Variable",sans-serif;position:relative}
-.cheerbar button .ph{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2B2E35;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
-.cheerbar button.sent{background:var(--msf,rgba(71,224,212,.14));color:var(--mintT)}
-.cheerbar button.need::after{content:"";position:absolute;top:8px;right:14px;width:8px;height:8px;border-radius:50%;background:#FFB547}
-.pop{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:18px;animation:up .9s ease-out forwards;pointer-events:none}@keyframes up{to{transform:translate(-50%,-36px);opacity:0}}
+.nmin{width:100%;height:58px;margin-top:28px;padding:0 18px;border-radius:14px;border:1px solid var(--sf2);background:var(--sf);color:var(--t);font:700 20px "Pretendard Variable",sans-serif;outline:none;box-sizing:border-box}.nmin:focus{border-color:var(--mint)}
 .badge{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--msf);color:var(--mintT);font-size:12px;font-weight:700}
 .big{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stats{display:flex;gap:0;margin-top:20px}
@@ -179,7 +162,7 @@ const IC={
  pen:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.9.85.85-2.9a2 2 0 0 1 .5-.85z"/></svg>',
  none:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>',
 };
-let S=null,scr=null,draft=null,endPick='18시',pickTime=null,openRow=null,CHEERED={},CHEERN=0;
+let S=null,scr=null,draft=null,endPick='18시',pickTime=null;
 // 커뮤니티 상태 (이 폰 안에서만)
 let HI=false,CSEG='recv',SENT=[],THX=new Set(),QPICK='끝까지 멋졌어요';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,44 +175,45 @@ function openSheet(){$('qchips').innerHTML=QUICK.map(q=>`<button class="chip${q=
 function closeSheet(){$('sheet').classList.remove('on');$('sbg').classList.remove('on');}
 const SLOTS={'17시':{time:'18:00',cls:'20분 서킷 · 하나 코치'},'18시':{time:'19:00',cls:'12분 AMRAP 덤벨 · 소라 코치'},'19시 이후':{time:'20:30',cls:'상체 집중 · 소라 코치'}};
 const go=s=>{scr=s;render();};
-const MATES=[{n:'지윤',img:'img/p_jy.png'},{n:'민서'},{n:'도현'},{n:'서연'}];
-const needIdx=()=>S&&S.liveStart?Math.floor((Date.now()-S.liveStart)/20000)%MATES.length:-1;
 const nav=(title,back)=>`<div class="nav">${back?`<button data-go="${back}">${IC.back}</button>`:'<span style="width:40px"></span>'}<span>${title||''}</span><span class="sp"></span></div>`;
 const foot=(...b)=>`<div class="foot">${b.join('')}</div>`;
 const btn=(label,act,sec)=>`<button class="cta${sec?' sec':''}" data-act="${act}">${label}</button>`;
 
 /* ---------- 화면들 ---------- */
 const V={
+ name(){return `<div class="body fade" style="display:flex;flex-direction:column;justify-content:center">
+  <b style="font-size:20px;letter-spacing:.1em;color:var(--mint)">NOMA</b>
+  <h1 style="margin-top:18px">반가워요!<br>이름을 알려 주세요</h1>
+  <p class="sub" style="margin-top:10px">소라 코치와 같은 반 회원에게 이 이름으로 보여요</p>
+  <input id="nmIn" class="nmin" maxlength="8" placeholder="이름" autocomplete="off" enterkeyhint="go">
+ </div>`+foot(btn('입장하기','join'));},
  arrive(){const sl=SLOTS[endPick];return nav('')+`<div class="body fade">
-  <div class="ey">11월 9일 월요일 · 도쿄 출장 3일째</div><h1>정현님,<br>오늘 운동은 몇 시에 할까요?</h1>
-  <div class="card" style="margin-top:20px;display:flex;gap:10px;align-items:center">${IC.pin}<div><div style="font-weight:700;font-size:15px">가까운 원격 존 · 신주쿠</div><div class="sub" style="font-size:13px">숙소에서 걸어서 6분</div></div></div>
-  <h3>일은 몇 시쯤 끝나요?</h3>
+  <div class="ey">11월 9일 월요일 · 오후 4:12</div><h1>정현님,<br>지금 도쿄에 계시네요</h1>
+  <div class="card" style="margin-top:20px;display:flex;gap:10px;align-items:center">${IC.pin}<div><div style="font-weight:700;font-size:15px">노마짐 도쿄 원격 존 · 신주쿠</div><div class="sub" style="font-size:13px">지금 위치에서 걸어서 6분</div></div></div>
+  <h3>오늘 일정은 언제 끝나요?</h3>
   <div class="chips">${Object.keys(SLOTS).map(k=>`<button class="chip${k===endPick?' on':''}" data-end="${k}">${k}</button>`).join('')}</div>
-  <h3>끝나고 들을 수 있는 수업</h3>
+  <h3>그럼 이 수업 어때요?</h3>
   <div class="card m"><div style="display:flex;align-items:baseline;gap:12px"><span class="big" style="font-size:32px">${sl.time}</span><span class="badge">서울 반과 같이</span></div>
    <div style="font-size:16px;font-weight:700;margin-top:8px">${sl.cls}</div>
-   <div class="sub" style="font-size:13px;margin-top:4px">서울 본점 수업에 도쿄 3번 룸에서 같이 들어가요 · 남은 자리 2석</div>
-   <div class="with"><span class="fs"><img src="img/p_jy.png" alt=""><span>민</span><span>서</span></span><span>지윤님 외 07:30 반 4명도 들어요</span></div></div>
- </div>`+foot(btn(`${sl.time} 수업 예약하기`,'reserve'));},
+   <div class="sub" style="font-size:13px;margin-top:4px">서울 본점 수업을 도쿄 원격 존 3번 룸에서 들어요 · 남은 자리 2석</div></div>
+  <div class="ai">${IC.ai}<span>평소 다니던 서울 07:30 반 사람들도 이 수업을 많이 들어요</span></div>
+ </div>`+foot(btn(`${sl.time} 예약할게요`,'reserve'));},
  reserved(){const b=S.booking||{};return `<div class="center fade"><div class="ok">${IC.check}</div><h1>예약 완료!<br>${b.time}에 뵐게요</h1><p class="sub" style="margin-top:10px">소라 코치에게 오늘 컨디션과 응원 설정을 함께 전했어요</p>
   <div class="card" style="width:100%;margin-top:28px;text-align:left;padding:4px 18px">
    <div class="row"><span class="k">수업</span><span class="v">${b.time} · ${b.cls}</span></div>
    <div class="row"><span class="k">장소</span><span class="v">${b.place}</span></div>
    <div class="row"><span class="k">함께하는 반</span><span class="v">서울 9명 · 도쿄 2명</span></div></div>
   <p class="sub" style="font-size:13px;margin-top:16px">수업 30분 전에 알려드릴게요</p></div>`+foot(btn('확인','toPrepare'));},
- prepare(){const c=S.condition,h=S.cheer,ch=S.changed||[];
-  const cheerTxt=h.mode+(h.mode!=='받지 않기'?` · ${[h.local&&'현장',h.remote&&'원격'].filter(Boolean).join('·')||'없음'}`:'');
-  const row=(key,label,val,opts,cur)=>`<button class="erow${openRow===key?' open':''}${ch.includes(label)?' chg':''}" data-er="${key}"><span class="k">${label}</span><span class="v">${val}<i>▾</i></span></button>`+(openRow===key?`<div class="epick"><div class="chips">${opts.map(o=>`<button class="chip${o===cur?' on':''}" data-ep="${key}" data-v="${o}">${o}</button>`).join('')}</div></div>`:'');
-  return nav('수업 준비')+`<div class="body fade">
-  <div class="ey">${S.booking?.time||'19:00'} 수업 · 소라 코치</div><h1>오늘 컨디션,<br>이대로 갈까요?</h1>
-  <p class="sub" style="margin-top:8px;font-size:14px">바꾸고 싶은 줄을 누르면 바로 바뀌어요. 소라 코치도 같이 봐요</p>
-  <div class="card" style="margin-top:18px;padding:0 18px">
-   ${row('body','몸 상태',c.body,['개운해요','보통이에요','좀 피곤해요'],c.body)}
+ prepare(){const c=S.condition,h=S.cheer;return nav('수업 준비')+`<div class="body fade">
+  <div class="ey">${S.booking?.time||'19:00'} 수업 · 소라 코치</div><h1>운동 전에<br>오늘 설정을 확인해요</h1>
+  <div class="card" style="margin-top:22px;padding:4px 18px">
+   <div class="row"><span class="k">몸 상태</span><span class="v">${c.body}</span></div>
    <div class="row"><span class="k">수면 · 안정 심박</span><span class="v">${c.sleep} · ${c.hr}</span></div>
-   ${row('mood','기분',c.mood,['같이 힘내고 싶어요','혼자 집중할래요'],c.mood)}
-   ${row('cheer','응원',cheerTxt,['조용히','함께','받지 않기'],h.mode)}</div>
-  <p class="note">어젯밤 ${c.sleep} 잤어요. 시작 무게는 평소보다 1kg 가볍게 잡혀 있어요</p>
- </div>`+foot(btn(ch.length?`${ch.join('·')} 바꾼 걸로 할게요`:'이대로 할게요','keep'));},
+   <div class="row"><span class="k">오늘 기분</span><span class="v">${c.mood}</span></div>
+   <div class="row"><span class="k">응원 받는 방법</span><span class="v">${h.mode}${h.mode!=='받지 않기'?` · ${[h.local&&'현장',h.remote&&'원격'].filter(Boolean).join('·')||'없음'}`:''}</span></div></div>
+  <div class="ai">${IC.ai}<span>어젯밤 잠이 조금 짧았어요. 시작 무게는 평소보다 1kg 가볍게 잡아둘게요</span></div>
+  <h3 style="margin-top:32px">이대로 할까요?</h3><p class="sub">바꾸면 소라 코치 화면에도 바로 반영돼요</p>
+ </div>`+foot(btn('바꿀게요','toEdit',1),btn('이대로 할게요','keep'));},
  edit(){const d=draft;const bodyOpts=['개운해요','보통이에요','좀 피곤해요'];
   return nav('설정 바꾸기','prepare')+`<div class="body fade">
   <h1>오늘 몸 상태는 어때요?</h1>
@@ -251,8 +235,6 @@ const V={
   <div class="ey">소라 코치 · 서울 본점과 연결됨</div><h1>앞 화면을 보면서<br>따라 해요</h1>
   <div class="card m" style="margin-top:22px"><div class="sub" style="font-size:13px">지금 동작</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:22px;font-weight:700">${cur}</span><span class="big" style="font-size:34px">${reps}<small style="font-size:16px;color:var(--sub);font-weight:600"> 회</small></span></div></div>
   <div class="stats"><div><b id="hr">${bo.hr||128}</b><span>심박 bpm</span></div><div><b>${Object.values(bo.good||{}).reduce((a,b)=>a+b,0)}</b><span>좋은 자세</span></div><div><b>${S.cheer.mode}</b><span>응원</span></div></div>
-  ${(()=>{const h=S.help;const st=h&&h.ack?'ack':h?'sent':'';return `<button class="help ${st}" data-act="help"><span class="ring"><i></i></span><span>${st==='ack'?'소라 코치가 보고 있어요':st==='sent'?'소라 코치에게 요청했어요':'힘들면 코치를 불러요'}<small>${st==='ack'?'개인 채널로 연결됐어요':st==='sent'?'곧 개인 채널로 연결돼요':'스마트 링을 딸깍 누르거나 여기를 눌러요'}</small></span></button>`;})()}
-  <div class="cheerbar"><div class="lbl">같은 반에 응원 보내기${CHEERN?` · ${CHEERN}명에게 보냈어요`:''}</div><div class="ppl">${MATES.map((m,i)=>`<button class="${CHEERED[m.n]?'sent':''}${!CHEERED[m.n]&&i===needIdx()?' need':''}" data-ch="${m.n}">${m.img?`<img class="ph" src="${m.img}" alt="">`:`<span class="ph">${m.n[0]}</span>`}${CHEERED[m.n]?'보냈어요':m.n}</button>`).join('')}</div></div>
   ${bo.last&&Date.now()-bo.last.t<6000?`<div class="card" style="margin-top:18px;background:#2a1a19"><div style="color:#ff8a80;font-weight:700">${bo.last.label}</div><div class="sub" style="font-size:13px;margin-top:2px">앞 화면에서 고칠 곳을 표시했어요</div></div>`:''}
  </div>`;},
  ended(){return `<div class="center fade"><div class="ok">${IC.check}</div><h1>수고했어요!</h1><p class="sub" style="margin-top:10px">소라 코치가 오늘 리포트를<br>정리하고 있어요</p><div class="pulse" style="width:70px;height:70px;margin-top:28px"><i style="width:22px;height:22px"></i></div></div>`;},
@@ -337,14 +319,12 @@ function cHead(i){return `<div class="nav" style="padding:0 20px"><b style="font
 function render(){if(!S)return;$('view').innerHTML=(V[scr]||V.idle)()+(TABBED[scr]?tabbar(TABBED[scr]):'');}
 
 /* ---------- 버튼 ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='nmIn'){const b=document.querySelector('[data-act="join"]');if(b)b.click();}});
+NOMA.nameSwap(document.getElementById('view'));
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-er],[data-ep],[data-ch],[data-act],[data-go],[data-end],[data-body],[data-mood],[data-mode],[data-tg],[data-feel],[data-tab],[data-cseg],[data-thx],[data-q]');if(!t){if(e.target.id==='sbg')closeSheet();return;}
+ const t=e.target.closest('[data-act],[data-go],[data-end],[data-body],[data-mood],[data-mode],[data-tg],[data-feel],[data-tab],[data-cseg],[data-thx],[data-q]');if(!t){if(e.target.id==='sbg')closeSheet();return;}
  const d=t.dataset;
  if(d.tab){if(d.tab==='community')return go('feed');if(d.tab==='home')return go('home');if(d.tab==='classes')return go('classes');if(d.tab==='report'){if(S.report)return go('report');return snack('수업이 끝나면 코치 리포트가 여기로 와요');}if(d.tab==='my')return snack('마이 화면은 준비 중이에요');}
- if(d.er){openRow=openRow===d.er?null:d.er;return render();}
- if(d.ep){const L={body:'몸 상태',mood:'기분',cheer:'응원'}[d.ep];const ch=[...new Set([...(S.changed||[]),L])];openRow=null;
-  if(d.ep==='cheer')await NOMA.patch({cheer:{mode:d.v},changed:ch});else await NOMA.patch({condition:{[d.ep]:d.v},changed:ch});return render();}
- if(d.ch){if(CHEERED[d.ch])return;CHEERED[d.ch]=1;CHEERN++;NOMA.push('cheers',{from:'정현',to:d.ch,t:Date.now()});snack(d.ch+'님에게 응원을 보냈어요');render();const b=document.querySelector(`[data-ch="${d.ch}"]`);if(b)b.insertAdjacentHTML('beforeend','<span class="pop">👏</span>');return;}
  if(d.cseg){CSEG=d.cseg;return render();}
  if(d.thx){THX.add(d.thx);snack('고마움을 전했어요');return render();}
  if(d.q){QPICK=d.q;$('cin').value=d.q;document.querySelectorAll('#qchips .chip').forEach(c=>c.classList.toggle('on',c.dataset.q===d.q));return;}
@@ -356,10 +336,11 @@ document.addEventListener('click',async e=>{
  if(d.tg){draft[d.tg]=!draft[d.tg];return render();}
  if(d.feel){draft=d.feel;return render();}
  switch(d.act){
+  case 'join':{const v=($('nmIn').value||'').trim().slice(0,8);if(!v){$('nmIn').focus();return;}await NOMA.patch({memberName:v,stage:'arrived'});go('arrive');break;}
   case 'reserve':{const sl=SLOTS[endPick];await NOMA.patch({stage:'reserved',booking:{time:sl.time,cls:sl.cls,place:'노마짐 도쿄 원격 존 · 신주쿠 3번 룸'}});go('reserved');break;}
   case 'toPrepare':go('prepare');break;
   case 'toEdit':draft={...S.condition,...S.cheer};go('edit');break;
-  case 'keep':openRow=null;await NOMA.patch({stage:'prepared'});go('ready');break;
+  case 'keep':await NOMA.patch({stage:'prepared',changed:[]});go('ready');break;
   case 'saveEdit':{const ch=[];if(draft.body!==S.condition.body)ch.push('몸 상태');if(draft.mood!==S.condition.mood)ch.push('기분');if(draft.mode!==S.cheer.mode||draft.local!==S.cheer.local||draft.remote!==S.cheer.remote)ch.push('응원');
    await NOMA.patch({stage:'prepared',condition:{body:draft.body,mood:draft.mood},cheer:{mode:draft.mode,local:draft.local,remote:draft.remote},changed:ch});go('ready');break;}
   case 'enter':await NOMA.patch({stage:'waiting'});go('lobby');break;
@@ -369,7 +350,6 @@ document.addEventListener('click',async e=>{
   case 'openSheet':openSheet();break;
   case 'sendCheer':{const txt=($('cin').value||QPICK).trim();SENT.push({who:'지윤',img:'img/p_jy.png',text:txt,when:'방금'});closeSheet();snack('지윤님에게 응원을 보냈어요');render();break;}
   case 'bookSame':snack('목 11/12 07:30 · 지윤님과 같은 수업을 예약했어요');break;
-  case 'help':if(S.help)return;await NOMA.patch({help:{t:Date.now(),ack:false}});if(navigator.vibrate)navigator.vibrate(60);snack('소라 코치에게 도움을 요청했어요');break;
   case 'finish':await NOMA.patch({stage:'done',feedback:draft||'딱 좋았어요'});go('home');break;
  }
 });
@@ -379,12 +359,13 @@ $('push').onclick=()=>{$('push').classList.remove('on');go('report');};
 function fitPhone(){const p=$('phone');if(innerWidth>=600){const k=Math.min(1,(innerHeight-40)/864);p.style.transform=`scale(${k})`;}else p.style.transform='';}
 addEventListener('resize',fitPhone);fitPhone();
 /* ---------- 서버 상태에 맞추기 ---------- */
-const FROM_STAGE={idle:'arrive',arrived:'arrive',reserved:'reserved',prepared:'ready',waiting:'lobby',live:'live',ended:'ended',sent:'ended',done:'home'};
+const FROM_STAGE={idle:'name',arrived:'arrive',reserved:'reserved',prepared:'ready',waiting:'lobby',live:'live',ended:'ended',sent:'ended',done:'home'};
 let cmsgTimer;
 NOMA.connect((s,prev)=>{
  $('off').style.display='none';S=s;
- if(!prev){scr=FROM_STAGE[s.stage]||'arrive';if(s.stage==='idle')NOMA.patch({stage:'arrived'});if(s.stage==='sent'){scr='ended';setTimeout(()=>{$('push').classList.add('on');},600);}render();return;}
- if(s.stage==='idle'&&prev.stage!=='idle'){scr='arrive';openRow=null;CHEERED={};CHEERN=0;render();return;}
+ if(!prev){scr=s.stage==='idle'?'name':(FROM_STAGE[s.stage]||'arrive');if(s.stage==='sent'){scr='ended';setTimeout(()=>{$('push').classList.add('on');},600);}render();return;}
+ if(s.stage==='idle'&&prev.stage!=='idle'){scr='name';render();return;}
+ if(scr==='name'&&s.stage!=='idle'&&prev.stage==='idle'){go('arrive');return;}
  if(s.stage==='live'&&prev.stage!=='live'){go('live');return;}
  if(s.stage==='ended'&&prev.stage!=='ended'){go('ended');return;}
  if(s.stage==='sent'&&prev.stage!=='sent'){if(scr!=='ended')go('ended');setTimeout(()=>{$('push').classList.add('on');if(navigator.vibrate)navigator.vibrate(200);},500);return;}

@@ -14,6 +14,8 @@ a span{font-size:15px;color:#8FECE3;font-weight:600}
 a:hover{border-color:rgba(71,224,212,.5)}
 .qr{background:#fff;border-radius:24px;padding:24px;text-align:center;color:#111}
 .qr b{display:block;margin-top:12px;font-size:18px}.qr small{color:#555;font-size:14px}
+.all{display:block;width:508px;margin:0 0 12px;padding:20px 24px;border-radius:16px;border:0;background:#47E0D4;color:#111;font:700 20px "Pretendard Variable",sans-serif;cursor:pointer;text-align:left}.all small{display:block;font-size:14px;font-weight:600;color:#1d4d49;margin-top:4px}
+.tip{font-size:14px;color:#9DA1A9;margin:0 0 20px}
 button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);color:#9DA1A9;border-radius:10px;padding:10px 16px;font:600 15px "Pretendard Variable";cursor:pointer}
 </style>
 </head>
@@ -22,6 +24,8 @@ button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);co
   <div>
     <h1>노마짐 연결 프로토타입</h1>
     <p>세 화면이 실시간으로 이어져요. 노트북에서 코치와 부스를 열고, 폰으로 QR을 찍어요.</p>
+    <button class="all" id="openAll">세 화면 새 창으로 한 번에 열기<small>코치 · 부스 · 회원 미리보기가 각각 새 창으로 열려요</small></button>
+    <p class="tip" id="tip">창이 하나만 열리면 주소창 오른쪽에서 팝업을 허용해 주세요</p>
     <a href="coach.html" target="_blank">코치 대시보드 <span>노트북 · 발표 화면</span></a>
     <a href="booth/index.html" target="_blank">부스 웹캠 체험 <span>노트북 · 카메라</span></a>
     <a href="m.html" target="_blank">회원 모바일 <span>폰 · 또는 미리보기</span></a>
@@ -34,6 +38,11 @@ button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);co
 <script>
 let made=false;
 NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:240,height:240});document.getElementById('u').textContent=url;});
+const Q=location.search;
+document.getElementById('openAll').onclick=()=>{const W=screen.availWidth,H=screen.availHeight;
+ const L=[['coach.html','noma_coach',0,0,Math.round(W*.62),H],['booth/index.html','noma_booth',Math.round(W*.62),0,Math.round(W*.38),Math.round(H*.55)],['m.html','noma_m',Math.round(W*.62),Math.round(H*.55),Math.round(W*.38),Math.round(H*.45)]];
+ let n=0;L.forEach(([u,name,x,y,w,h])=>{const win=window.open(u+Q,name,`popup=yes,left=${x},top=${y},width=${w},height=${h}`);if(win)n++;});
+ if(n<3)document.getElementById('tip').style.color='#F07A6E';};
 document.getElementById('reset').onclick=()=>{if(confirm('모든 화면을 처음 상태로 돌릴까요?'))NOMA.reset();};
 </script>
 </body>

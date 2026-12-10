@@ -96,6 +96,30 @@ window.NOMA = (() => {
     reset: () => SERVER ? postServer('/api/reset') : sendOp('reset'),
     // 회원 앱 QR 주소: 서버 방식이면 노트북 IP, 온라인이면 이 사이트 주소 (뒤에 '/m'이 붙어요)
     url: s => SERVER ? `http://${s.ip}:${s.port}` : SITE,
-    roomQuery: ROOM === 'main' ? '' : '?room=' + ROOM
+    roomQuery: ROOM === 'main' ? '' : '?room=' + ROOM,
+    // 회원이 첫 화면에서 넣은 이름(memberName)을 화면 속 '정현' 자리에 보여 줘요
+    name: () => (state && state.memberName) || '정현',
+    nameSwap(root) {
+      const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
+      const run = () => {
+        const nm = (state && state.memberName) || '정현';
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) {
+          if (n.parentNode && SKIP[n.parentNode.nodeName]) continue;
+          if (n._o === undefined) { if (n.nodeValue.indexOf('정현') < 0) continue; n._o = n.nodeValue; }
+          const v = n._o.split('정현').join(nm); if (n.nodeValue !== v) n.nodeValue = v;
+        }
+        root.querySelectorAll('[placeholder]').forEach(e => { if (e.dataset.oph === undefined) { if (e.placeholder.indexOf('정현') < 0) return; e.dataset.oph = e.placeholder; } const v = e.dataset.oph.split('정현').join(nm); if (e.placeholder !== v) e.placeholder = v; });
+        if (nm !== '정현') root.querySelectorAll('img[src$="p_jh.png"]').forEach(im => {
+          const sp = document.createElement('span'); sp.className = im.className; sp.setAttribute('data-jh', '1');
+          const r = im.getBoundingClientRect(); const px = Math.round(r.width || 40);
+          sp.style.cssText = (im.getAttribute('style') || '') + `;width:${px}px;height:${px}px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#172624;color:#8FECE3;font-weight:700;font-size:${Math.round(px * .42)}px;flex:none`;
+          im.replaceWith(sp);
+        });
+        root.querySelectorAll('[data-jh]').forEach(e => { const c = nm[0]; if (e.textContent !== c) e.textContent = c; });
+      };
+      new MutationObserver(run).observe(root, { childList: true, subtree: true, characterData: true });
+      setInterval(run, 700); run(); return run;
+    }
   };
 })();
