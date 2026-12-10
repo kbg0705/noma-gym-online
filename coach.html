@@ -47,7 +47,7 @@ button{font-family:inherit;cursor:pointer}
 .ppl .pn b small{font-size:16px;color:var(--sub);font-weight:600;margin-left:3px}
 .ppl .pn span{display:block;font-size:14px;color:var(--sub);margin-top:6px;white-space:nowrap}
 .ppl .pdiv{width:1px;height:44px;background:var(--line)}
-#vPrep .cols{height:auto;align-items:stretch}
+#vPrep .cols,#vLive .cols{height:auto;align-items:stretch}
 .cols{display:flex;gap:28px;margin-top:28px;height:calc(100% - 250px)}
 .left{flex:1;min-width:0;display:flex;flex-direction:column}
 .right{width:600px;flex:none;display:flex;flex-direction:column;gap:16px}
@@ -73,6 +73,16 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 .ai{display:flex;gap:10px;font-size:16px;line-height:1.55;color:var(--t2);margin-top:14px}
 .ai svg{flex:none;width:18px;height:18px;margin-top:3px}
 /* 원격 회원 AI 분석 카드: 민트 테두리로 살짝 강조 */
+.cam{flex:1;min-height:0;position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s;animation:kb 16s ease-in-out infinite alternate}
+.cam img.on{opacity:1}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-2%)}}
+.cam .ctop{position:absolute;left:16px;right:16px;top:14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cam .ctop .sp{flex:1}
+.cam .lv{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:rgba(240,87,79,.9);font-size:12px;font-weight:800;letter-spacing:.04em;text-shadow:none}
+.cam .lv i{width:7px;height:7px;border-radius:50%;background:#fff;animation:camb 1.2s infinite}
+@keyframes camb{50%{opacity:.25}}
+.cam .cbot{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 12px;font-size:14px;color:rgba(255,255,255,.85);background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.7))}
 #repHead .av{width:52px;height:52px;font-size:20px}
 #repState{font-size:14px;color:var(--sub);min-height:20px;margin-top:10px}#repState b{color:var(--mintT)}
 #sendBtn:disabled{opacity:.35;cursor:default}
@@ -95,13 +105,16 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 .hrbar{width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);display:inline-block;vertical-align:middle;margin-left:10px;overflow:hidden}
 .hrbar i{display:block;height:100%;background:var(--mint);transition:width .5s}
 .hrbar i.hot{background:var(--red)}
-.pri{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.pri:last-child{border-bottom:0}
+.pri{display:flex;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.pri:last-child{border-bottom:0}
 .pri .no{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
 .pri.top .no{background:var(--mint);color:#06201d}
 .pri b{font-size:18px}.pri p{font-size:15px;color:var(--sub);margin-top:2px}
 .pri button{margin-left:auto}
 #alert{display:none;border-radius:20px;padding:22px 26px;background:linear-gradient(120deg,rgba(71,224,212,.22),rgba(71,224,212,.06));border:1px solid rgba(71,224,212,.45);box-shadow:0 0 40px rgba(71,224,212,.18)}
 #alert.on{display:block;animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+#cam #alert{position:absolute;left:14px;right:14px;bottom:14px;z-index:3;padding:18px 20px;background:rgba(9,32,30,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#cam #alert button{margin-top:12px;height:46px;font-size:17px}
+#cam:has(#alert.on) .cbot{opacity:0}
 #alert b{font-size:22px}#alert p{font-size:16px;color:var(--t2);margin-top:6px}
 #alert button{margin-top:16px;height:52px;width:100%;border-radius:12px;border:0;background:var(--mint);color:#06201d;font-size:19px;font-weight:800}
 /* 개인 패널 */
@@ -184,9 +197,13 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
     <div class="cols">
       <div class="left"><table id="liveT"></table></div>
       <div class="right">
-        <div id="alert"><b>도쿄에 있는 정현님을 봐주세요</b><p id="alertP">원격이라 자세를 놓치기 쉬워요</p><button id="openFocus">정현 개인 패널 열기</button></div>
+        <div class="cam" id="cam">
+          <img src="img/s2_crew.jpg" class="on" alt=""><img src="img/cover_group.png" alt="">
+          <div class="ctop"><span class="lv"><i></i>LIVE</span><span id="camLb">서울 본점 · 박스 카메라 1</span><span class="sp"></span><span id="camT">0:00</span></div>
+          <div class="cbot">원격 회원은 홀로그램으로 같은 자리에서 함께해요</div>
+          <div id="alert"><b>도쿄에 있는 정현님을 봐주세요</b><p id="alertP">원격이라 자세를 놓치기 쉬워요</p><button id="openFocus">정현 개인 패널 열기</button></div>
+        </div>
         <div class="panel"><h4>AI 우선순위</h4><div id="priL"></div></div>
-        <div style="flex:1"></div>
         <button class="big red" id="endBtn">수업 종료</button>
       </div>
     </div>
@@ -231,7 +248,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -387,6 +404,9 @@ NOMA.connect((s,prev)=>{$('off').style.display='none';S=s;
 setTimeout(()=>{if(QS.get('focus')&&S&&S.stage==='live'){$('focus').style.transition='none';$('focus').classList.add('on');$('alert').classList.remove('on');}if(QS.get('sug')!==null){const b=document.querySelectorAll('[data-sug]')[+QS.get('sug')];if(b)$('comment').value=decodeURIComponent(b.dataset.sug);}},300);
 setInterval(()=>{simTick();if(S&&S.stage==='live'){buildM(S);renderLive(S);}},1000);
 
+// 수업 중 현장 카메라: 8초마다 다른 카메라로 바꾸고, 경과 시간을 같이 보여줘요
+setInterval(()=>{const im=[...document.querySelectorAll('#cam img')];const i=im.findIndex(x=>x.classList.contains('on'));im.forEach((x,k)=>x.classList.toggle('on',k===(i+1)%im.length));$('camLb').textContent=`서울 본점 · 박스 카메라 ${(i+1)%im.length+1}`;},8000);
+setInterval(()=>{const k=$('kTime');if(k&&$('camT'))$('camT').textContent=k.textContent;},1000);
 document.addEventListener('input',e=>{if(e.target.id==='comment')$('sendBtn').disabled=!e.target.value.trim();});
 $('sentPop').addEventListener('click',()=>$('sentPop').classList.remove('on'));
 document.addEventListener('click',async e=>{
