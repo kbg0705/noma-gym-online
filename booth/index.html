@@ -160,7 +160,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../common.js?v=12"></script>
+<script src="../common.js?v=13"></script>
 <script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body,()=>NOMA.guests(NOMA.state).map(g=>g.name).slice(-3).join('·'));});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);
@@ -198,35 +198,38 @@ const POSE={
  curl:p=>({u:6,f:10+150*p}),
 };
 const CX=288,Y0=16;
-function arm(side,u,f){const sx=CX+side*68,sy=Y0+142,L1=90,L2=82;
+// 실제 사람 비율: 머리 1/8, 다리 = 키의 절반, 어깨는 머리 폭의 2배 정도
+function arm(side,u,f){const sx=CX+side*52,sy=Y0+116,L1=80,L2=72;
   const ex=sx+side*L1*Math.sin(u*D2R),ey=sy+L1*Math.cos(u*D2R);const wx=ex+side*L2*Math.sin(f*D2R),wy=ey+L2*Math.cos(f*D2R);
-  const hx=wx+side*16*Math.sin(f*D2R),hy=wy+16*Math.cos(f*D2R);return {s:[sx,sy],e:[ex,ey],w:[wx,wy],h:[hx,hy]};}
+  const hx=wx+side*14*Math.sin(f*D2R),hy=wy+14*Math.cos(f*D2R);return {s:[sx,sy],e:[ex,ey],w:[wx,wy],h:[hx,hy]};}
 // 굵기가 변하는 캡슐 (d만큼 안쪽으로 줄여서 그리면 테두리 효과)
-function capsule(g,a,b,ra,rb){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+function capsule(g,a,b,ra,rb){ra=Math.max(.5,ra);rb=Math.max(.5,rb);const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
   g.beginPath();g.moveTo(a[0]+nx*ra,a[1]+ny*ra);g.lineTo(b[0]+nx*rb,b[1]+ny*rb);g.lineTo(b[0]-nx*rb,b[1]-ny*rb);g.lineTo(a[0]-nx*ra,a[1]-ny*ra);g.closePath();g.fill();
   g.beginPath();g.arc(a[0],a[1],ra,0,7);g.fill();g.beginPath();g.arc(b[0],b[1],rb,0,7);g.fill();}
 function body(g,k,p,d){
   const a=POSE[k](p);const A=[arm(-1,a.u,a.f),arm(1,a.u,a.f)];
   // 머리·목
-  g.beginPath();g.ellipse(CX,Y0+58,29-d,35-d,0,0,7);g.fill();
-  capsule(g,[CX,Y0+92],[CX,Y0+124],14-d,16-d);
+  g.beginPath();g.ellipse(CX,Y0+50,24-d,30-d,0,0,7);g.fill();
+  capsule(g,[CX,Y0+78],[CX,Y0+104],10-d,12-d);
   // 몸통 (어깨 → 가슴 → 허리 → 골반)
-  const s=1-d/62;g.save();g.translate(CX,Y0+220);g.scale(s,1-d/200);
-  g.beginPath();g.moveTo(-64,-96);g.bezierCurveTo(-30,-108,30,-108,64,-96);g.bezierCurveTo(78,-60,66,-20,50,30);g.bezierCurveTo(46,52,56,76,58,100);
-  g.lineTo(-58,100);g.bezierCurveTo(-56,76,-46,52,-50,30);g.bezierCurveTo(-66,-20,-78,-60,-64,-96);g.closePath();g.fill();g.restore();
-  // 다리
-  for(const sd of [-1,1]){capsule(g,[CX+sd*32,Y0+316],[CX+sd*36,Y0+404],27-d,18-d);capsule(g,[CX+sd*36,Y0+404],[CX+sd*38,Y0+478],17-d,11-d);
-    g.beginPath();g.ellipse(CX+sd*42,Y0+488,18-d,8-d,0,0,7);g.fill();}
+  const s=1-d/48;g.save();g.translate(CX,Y0+184);g.scale(s,1-d/170);
+  g.beginPath();g.moveTo(-50,-74);g.bezierCurveTo(-24,-84,24,-84,50,-74);g.bezierCurveTo(60,-44,50,-6,38,24);g.bezierCurveTo(36,44,44,62,44,78);
+  g.lineTo(-44,78);g.bezierCurveTo(-44,62,-36,44,-38,24);g.bezierCurveTo(-50,-6,-60,-44,-50,-74);g.closePath();g.fill();g.restore();
+  // 다리 (골반 → 무릎 → 발목 → 발)
+  for(const sd of [-1,1]){capsule(g,[CX+sd*22,Y0+258],[CX+sd*24,Y0+372],19-d,13-d);capsule(g,[CX+sd*24,Y0+372],[CX+sd*26,Y0+474],12-d,8-d);
+    g.beginPath();g.ellipse(CX+sd*30,Y0+484,14-d,6-d,0,0,7);g.fill();}
   // 팔 (어깨 둥글게 + 위팔 + 아래팔 + 손)
-  for(const r of A){g.beginPath();g.arc(r.s[0],r.s[1],24-d,0,7);g.fill();capsule(g,r.s,r.e,19-d,15-d);capsule(g,r.e,r.w,15-d,10-d);capsule(g,r.w,r.h,10-d,12-d);}
+  for(const r of A){g.beginPath();g.arc(r.s[0],r.s[1],17-d,0,7);g.fill();capsule(g,r.s,r.e,14-d,11-d);capsule(g,r.e,r.w,11-d,8-d);capsule(g,r.w,r.h,8-d,9-d);}
   return A;
 }
+// 팔을 머리 위로 다 올려도 화면 안에 들어오게, 발을 기준으로 살짝 줄여 그려요
+const FIG=g=>{g.translate(CX,Y0+488);g.scale(.84,.84);g.translate(-CX,-(Y0+488));};
 const off=document.createElement('canvas');off.width=576;off.height=520;const og=off.getContext('2d');
 function coach(k,p,t){
   // 1) 바깥 빛
-  dx.save();dx.filter='blur(18px)';dx.globalAlpha=.55;dx.fillStyle='#45e0d2';body(dx,k,p,0);dx.restore();
+  dx.save();FIG(dx);dx.filter='blur(18px)';dx.globalAlpha=.55;dx.fillStyle='#45e0d2';body(dx,k,p,0);dx.restore();
   // 2) 테두리(밝은 민트) + 안쪽 몸(반투명 청록) + 스캔라인
-  og.clearRect(0,0,576,520);
+  og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,576,520);og.save();FIG(og);
   og.globalCompositeOperation='source-over';og.fillStyle='#bdfaf3';body(og,k,p,0);
   og.globalCompositeOperation='destination-out';og.fillStyle='#000';body(og,k,p,2.6);
   og.globalCompositeOperation='source-over';
@@ -237,15 +240,15 @@ function coach(k,p,t){
   // 세로 하이라이트 (입체감)
   const hl=og.createLinearGradient(CX-80,0,CX+80,0);hl.addColorStop(0,'rgba(255,255,255,0)');hl.addColorStop(.35,'rgba(255,255,255,.16)');hl.addColorStop(.5,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(255,255,255,0)');og.fillStyle=hl;og.fillRect(0,0,576,520);
   // 근육 결 (가슴·복부 라인)
-  og.strokeStyle='rgba(190,255,248,.35)';og.lineWidth=1.6;og.beginPath();og.moveTo(CX,Y0+130);og.lineTo(CX,Y0+300);
-  og.moveTo(CX-50,Y0+176);og.quadraticCurveTo(CX-20,Y0+192,CX,Y0+178);og.moveTo(CX+50,Y0+176);og.quadraticCurveTo(CX+20,Y0+192,CX,Y0+178);
-  for(const yy of [212,238,262]){og.moveTo(CX-24,Y0+yy);og.lineTo(CX+24,Y0+yy);}og.stroke();
-  og.globalCompositeOperation='source-over';
+  og.strokeStyle='rgba(190,255,248,.35)';og.lineWidth=1.6;og.beginPath();og.moveTo(CX,Y0+110);og.lineTo(CX,Y0+250);
+  og.moveTo(CX-38,Y0+146);og.quadraticCurveTo(CX-15,Y0+160,CX,Y0+148);og.moveTo(CX+38,Y0+146);og.quadraticCurveTo(CX+15,Y0+160,CX,Y0+148);
+  for(const yy of [180,202,224]){og.moveTo(CX-17,Y0+yy);og.lineTo(CX+17,Y0+yy);}og.stroke();
+  og.globalCompositeOperation='source-over';og.restore();
   dx.drawImage(off,0,0);
 }
 function trail(k){// 손이 움직이는 길 (점선 + 화살표)
   for(const sd of [-1,1]){const pts=[];for(let i=0;i<=24;i++){const a=POSE[k](i/24);pts.push(arm(sd,a.u,a.f).h);}
-    dx.save();dx.setLineDash([6,9]);dx.strokeStyle='rgba(143,236,227,.55)';dx.lineWidth=2.5;dx.beginPath();pts.forEach((q,i)=>i?dx.lineTo(...q):dx.moveTo(...q));dx.stroke();dx.setLineDash([]);
+    dx.save();FIG(dx);dx.setLineDash([6,9]);dx.strokeStyle='rgba(143,236,227,.55)';dx.lineWidth=2.5;dx.beginPath();pts.forEach((q,i)=>i?dx.lineTo(...q):dx.moveTo(...q));dx.stroke();dx.setLineDash([]);
     const [a1,a2]=[pts[pts.length-3],pts[pts.length-1]];const ang=Math.atan2(a2[1]-a1[1],a2[0]-a1[0]);dx.fillStyle='rgba(143,236,227,.8)';dx.beginPath();dx.moveTo(a2[0]+Math.cos(ang)*10,a2[1]+Math.sin(ang)*10);dx.lineTo(a2[0]+Math.cos(ang+2.5)*10,a2[1]+Math.sin(ang+2.5)*10);dx.lineTo(a2[0]+Math.cos(ang-2.5)*10,a2[1]+Math.sin(ang-2.5)*10);dx.fill();dx.restore();}
 }
 function base(t){// 홀로그램 바닥과 빛기둥
