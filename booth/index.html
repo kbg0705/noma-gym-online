@@ -163,7 +163,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../common.js?v=20"></script>
+<script src="../common.js?v=21"></script>
 <script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body,()=>NOMA.guests(NOMA.state).map(g=>g.name).slice(-3).join('·'));});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);
@@ -191,13 +191,13 @@ let sound=q.get('sound')!=='off',lastSpoke=0;
 let VOICE=null;
 function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));
   const rank=[/google/i,/yuna.*(premium|프리미엄)/i,/yuna.*(enhanced|향상)/i,/(yuna|유나)/i,/(sora|소라|jimin|지민|seoyeon|서연|sunhi|선희)/i,/(sandy|shelley|flo)/i];
-  for(const r of rank){const v=vs.find(x=>r.test(x.name));if(v){VOICE=v;return;}}VOICE=vs[0]||null;}
+  for(const r of rank){const v=vs.find(x=>r.test(x.name));if(v){VOICE=v;break;}}if(!VOICE)VOICE=vs[0]||null;if(typeof setSnd==='function'&&document.getElementById('snd'))setSnd();}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice);}
 function say(t,force){if(!sound||!('speechSynthesis'in window))return;const now=performance.now();if(!force&&now-lastSpoke<2400)return;lastSpoke=now;speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(VOICE)u.voice=VOICE;
   // 기계음처럼 들리지 않게 살짝 느리고 부드럽게
   const g=VOICE&&/google/i.test(VOICE.name);u.rate=g?1.0:0.95;u.pitch=g?1.05:1.08;u.volume=1;speechSynthesis.speak(u);}
-function setSnd(){$('snd').textContent=(sound?'소리 켜짐':'소리 꺼짐')+' · M';}
+function setSnd(){const vn=VOICE?(/google/i.test(VOICE.name)?'구글 여자 목소리':VOICE.name.replace(/\s*\(.*\)/,'')):'';$('snd').textContent=(sound?'소리 켜짐':'소리 꺼짐')+(sound&&vn?' · '+vn:'')+' · M';}
 $('snd').onclick=()=>{sound=!sound;setSnd();};setSnd();
 // 체험 중간에도 처음부터 다시: 지금 기록을 지우고 2분 프로그램을 새로 시작해요
 function restart(){toIntro();coolUntil=0;begin();}
