@@ -35,6 +35,18 @@ button{font-family:inherit;cursor:pointer}
 .kpi .n{font-size:46px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .kpi .n small{font-size:20px;color:var(--sub);font-weight:600;margin-left:6px}
 .kpi.m .n{color:var(--mintT)}
+.kpi.people{flex:none;width:600px}
+.ppl{display:flex;align-items:center;gap:24px;margin-top:14px}
+.ppl .pg{display:flex;align-items:center;gap:14px}
+.ppl .stk{display:flex}
+.ppl .stk .av{width:40px;height:40px;font-size:15px;border:2px solid #171b1d;margin-left:-12px;box-sizing:content-box}
+.ppl .stk .av:first-child{margin-left:0}
+.ppl .stk .av.more{background:#23292b;color:var(--sub);font-size:13px}
+.ppl .pn b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ppl .pn b small{font-size:16px;color:var(--sub);font-weight:600;margin-left:3px}
+.ppl .pn span{display:block;font-size:14px;color:var(--sub);margin-top:6px;white-space:nowrap}
+.ppl .pdiv{width:1px;height:44px;background:var(--line)}
+#vPrep .cols{height:auto;align-items:stretch}
 .cols{display:flex;gap:28px;margin-top:28px;height:calc(100% - 250px)}
 .left{flex:1;min-width:0;display:flex;flex-direction:column}
 .right{width:600px;flex:none;display:flex;flex-direction:column;gap:16px}
@@ -127,9 +139,9 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
     <div class="h">수업 준비</div><div class="hs">AI가 오늘 반을 분석했어요. 회원이 설정을 바꾸면 바로 반영돼요</div>
     <div class="kpis">
       <div class="kpi"><div class="l">예약</div><div class="n" id="kBook">10<small>/ 11명</small></div></div>
-      <div class="kpi"><div class="l">현장 · 원격</div><div class="n">9<small>서울</small> <span id="kRemote">1</span><small>도쿄</small></div></div>
       <div class="kpi"><div class="l">반 평균 컨디션</div><div class="n">74<small>/ 100</small></div></div>
       <div class="kpi m"><div class="l">강도 조절 추천</div><div class="n" id="kAdj">2<small>명</small></div></div>
+      <div class="kpi people"><div class="l">오늘 함께하는 사람</div><div class="ppl" id="kPeople"></div></div>
     </div>
     <div class="cols">
       <div class="left"><table id="prepT"></table></div>
@@ -198,7 +210,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -241,7 +253,10 @@ function jhStatus(s){
 function renderPrep(raw){
  const gs=guestsOf(raw);const isB=g=>!['idle','arrived'].includes(gv(raw,g.id).stage);const nb=gs.length?gs.filter(isB).length:(['idle','arrived'].includes(raw.stage)?0:1);
  const virt=M.filter(m=>!m.me).length;
- $('kBook').innerHTML=`${virt+nb}<small>/ ${M.length}명</small>`;$('kRemote').textContent=1+nb;
+ $('kBook').innerHTML=`${virt+nb}<small>/ ${M.length}명</small>`;{const bookedMe=m=>!['idle','arrived'].includes(gv(raw,m.gid).stage);
+  const here=M.filter(m=>m.loc==='서울'),away=M.filter(m=>m.loc!=='서울'&&(!m.me||bookedMe(m)));
+  const grp=(list,lab)=>`<div class="pg"><div class="stk">${list.slice(0,4).map(av).join('')}${list.length>4?`<span class="av more">+${list.length-4}</span>`:''}</div><div class="pn"><b>${list.length}<small>명</small></b><span>${lab}</span></div></div>`;
+  $('kPeople').innerHTML=grp(here,'서울 현장')+'<i class="pdiv"></i>'+grp(away,'원격 · '+([...new Set(away.map(m=>m.loc))].join('·')||'없음'));}
  $('kAdj').innerHTML=`${1+M.filter(m=>m.me).filter(m=>gv(raw,m.gid).condition.body!=='개운해요').length}<small>명</small>`;
  const s=gv(raw,SELG);const booked=!['idle','arrived'].includes(s.stage);
  $('prepT').innerHTML=`<tr><th>회원</th><th>참여</th><th>컨디션</th><th>추천 시작 무게</th><th>응원</th><th>AI 메모</th><th></th></tr>`+M.map(m=>{
