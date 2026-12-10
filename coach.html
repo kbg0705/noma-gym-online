@@ -329,11 +329,20 @@ function renderLive(s){
   return `<tr class="${m.me?'me':''}" ${m.gid?`data-gid="${m.gid}" style="cursor:pointer"`:''}><td><div class="who">${av(m)}${m.n}</div></td><td><span class="loc">${m.loc==='도쿄'?'도쿄':'서울 현장'}</span></td><td class="num" style="${hot?'color:var(--red)':''}">${hr}<span class="hrbar"><i style="width:${Math.min(100,(hr-90)/100*100)}%" class="${hot?'hot':''}"></i></span></td><td class="num">${m.reps||0}</td><td>${st}</td></tr>`;}).join('');
  const err=bo.last&&Date.now()-bo.last.t<8000?bo.last.label:null;
  const minHr=M.find(m=>m.n==='민서').liveHr;
- $('priL').innerHTML=[
-  {top:1,n:'정현 · 도쿄',p:err?`부스 카메라: ${err}`:(M.filter(m=>m.me).length>1?`도쿄 ${M.filter(m=>m.me).length}명 · 자세 확인이 필요해요`:'도쿄에 있어 자세 확인이 필요해요'),btn:1},
-  {n:'민서 · 서울',p:`심박 ${minHr}bpm · 오늘 컨디션 58`},
-  {n:'도현 · 서울',p:'라운드 페이스가 반 평균보다 느려요'},
- ].map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}</b><p>${r.p}</p></div>${r.btn?'<button class="ghost" data-focus>보기</button>':''}</div>`).join('');
+ // AI 우선순위: 실제로 들어온 회원(도쿄)은 항상 맨 위, 그 아래는 반 회원 중 지금 봐야 할 사람
+ const eh=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const real=M.filter(m=>m.me&&m.gid);
+ const realRows=real.map(m=>({top:1,n:`${eh(m.n)} · 도쿄`,p:err?`부스 카메라: ${eh(err)}`:`심박 ${m.liveHr||m.hr}bpm · 도쿄에 있어 자세 확인이 필요해요`,gid:m.gid}));
+ const cand=M.filter(m=>!m.me).map(m=>{const hr=m.liveHr||m.hr;let sc=0,p='';
+  if(hr>165){sc=100+hr-165;p=`심박 ${hr}bpm · 계속 올라가는 중`;}
+  else if(m.n==='민서'){sc=60;p=`심박 ${hr}bpm · 오늘 컨디션 58`;}
+  else if(m.n==='도현'){sc=50;p='라운드 페이스가 반 평균보다 느려요';}
+  else if(m.loc==='도쿄'){sc=40;p=`도쿄 · 심박 ${hr}bpm · 자세 확인이 필요해요`;}
+  else if(m.n==='지윤'){sc=30;p='수면이 짧았어요 · 1kg 가볍게 시작';}
+  else if(m.cond<70){sc=20+(70-m.cond);p=`컨디션 ${m.cond} · 강도 조절 필요`;}
+  return {n:`${m.n} · ${m.loc==='도쿄'?'도쿄':'서울'}`,p,sc};}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc);
+ $('priL').innerHTML=[...realRows,...cand.slice(0,Math.max(2,4-realRows.length))]
+  .map((r,i)=>`<div class="pri${r.top?' top':''}"><div class="no">${i+1}</div><div><b>${r.n}</b><p>${r.p}</p></div>${r.gid?`<button class="ghost" data-gid="${r.gid}">보기</button>`:''}</div>`).join('');
  if(!alertShown&&(err||el>=8)){alertShown=true;$('alert').classList.add('on');}
  if(err)$('alertP').textContent='부스 카메라가 잡았어요 · '+err;
  // 개인 패널
