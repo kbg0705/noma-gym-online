@@ -6,39 +6,84 @@
 <title>노마짐 연결 프로토타입</title>
 <style>
 @font-face{font-family:"Pretendard Variable";src:url(fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920}
-body{margin:0;min-height:100vh;background:#060707;color:#F3F4F5;font-family:"Pretendard Variable",sans-serif;display:flex;align-items:center;justify-content:center}
-.w{display:flex;gap:64px;align-items:center;padding:40px}
-h1{font-size:40px;margin:0 0 8px;letter-spacing:-.02em}p{color:#9DA1A9;margin:0 0 32px;font-size:18px}
-a{display:flex;justify-content:space-between;align-items:center;gap:40px;padding:20px 24px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#F3F4F5;text-decoration:none;font-size:20px;font-weight:700;margin-bottom:12px;width:460px}
-a span{font-size:15px;color:#8FECE3;font-weight:600}
-a:hover{border-color:rgba(71,224,212,.5)}
-.qr{background:#fff;border-radius:24px;padding:24px;text-align:center;color:#111}
-.qr b{display:block;margin-top:12px;font-size:18px}.qr small{color:#555;font-size:14px}
-.all{display:block;width:508px;margin:0 0 12px;padding:20px 24px;border-radius:16px;border:0;background:#47E0D4;color:#111;font:700 20px "Pretendard Variable",sans-serif;cursor:pointer;text-align:left}.all small{display:block;font-size:14px;font-weight:600;color:#1d4d49;margin-top:4px}
-.tip{font-size:14px;color:#9DA1A9;margin:0 0 20px}
-button{margin-top:20px;background:none;border:1px solid rgba(255,255,255,.15);color:#9DA1A9;border-radius:10px;padding:10px 16px;font:600 15px "Pretendard Variable";cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#060707;color:#F3F4F5;font-family:"Pretendard Variable",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px}
+.head{width:100%;max-width:1040px;margin-bottom:40px}
+.ey{font-size:15px;font-weight:700;color:#8FECE3;letter-spacing:.02em}
+h1{font-size:44px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}
+.head p{color:#9DA1A9;margin:0;font-size:18px;line-height:1.5}
+.main{width:100%;max-width:1040px;display:grid;grid-template-columns:400px 1fr;gap:56px;align-items:stretch}
+
+/* 왼쪽: 회원 QR */
+.join{border-radius:28px;background:linear-gradient(180deg,#123532 0%,#0d1716 100%);border:1px solid rgba(71,224,212,.25);padding:40px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.join .lb{font-size:15px;font-weight:700;color:#8FECE3}
+.join h2{font-size:30px;margin:8px 0 28px;letter-spacing:-.01em}
+.qrbox{background:#fff;border-radius:20px;padding:20px;display:flex;align-items:center;justify-content:center}
+#q{width:220px;height:220px;display:flex;align-items:center;justify-content:center}
+#q img,#q canvas{display:block;margin:0 auto}
+.join .how{margin:24px 0 0;font-size:17px;color:#DCDEE3;line-height:1.5}
+.join small{display:block;margin-top:8px;font-size:13px;color:#7c8189;word-break:break-all}
+
+/* 오른쪽: 운영 화면 */
+.ops{display:flex;flex-direction:column}
+.ops .lb{font-size:15px;font-weight:700;color:#9DA1A9;margin-bottom:8px}
+.row{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:8px;padding:22px 4px;border-bottom:1px solid rgba(255,255,255,.08);color:#F3F4F5;text-decoration:none}
+.row:first-of-type{border-top:1px solid rgba(255,255,255,.08)}
+.row .n{font-size:15px;font-weight:700;color:#5b6068}
+.row b{display:block;font-size:22px;font-weight:700}
+.row span{display:block;font-size:15px;color:#9DA1A9;margin-top:4px}
+.row i{font-style:normal;font-size:15px;font-weight:700;color:#8FECE3;padding:9px 16px;border-radius:999px;border:1px solid rgba(71,224,212,.35);transition:background .15s,color .15s}
+.row:hover i{background:#47E0D4;color:#111}
+.row:hover .n{color:#8FECE3}
+.all{margin-top:28px;width:100%;padding:20px 24px;border-radius:16px;border:0;background:#47E0D4;color:#111;font:700 20px "Pretendard Variable",sans-serif;cursor:pointer}
+.all:hover{background:#6ff0e6}
+.tip{font-size:14px;color:#7c8189;margin:12px 0 0;text-align:center}
+.foot{margin-top:auto;padding-top:28px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#7c8189}
+.reset{background:none;border:0;color:#9DA1A9;font:600 15px "Pretendard Variable",sans-serif;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:4px}
+.reset:hover{color:#F3F4F5}
+
+@media (max-width:900px){
+  .main{grid-template-columns:1fr;gap:40px}
+  h1{font-size:34px}
+  .head{text-align:center}
+}
 </style>
 </head>
 <body>
-<div class="w">
-  <div>
-    <h1>노마짐 연결 프로토타입</h1>
-    <p>세 화면이 실시간으로 이어져요. 노트북에서 코치와 부스를 열고, 폰으로 QR을 찍어요.</p>
-    <button class="all" id="openAll">세 화면 새 창으로 한 번에 열기<small>코치 · 부스 · 회원 미리보기가 각각 새 창으로 열려요</small></button>
-    <p class="tip" id="tip">창이 하나만 열리면 주소창 오른쪽에서 팝업을 허용해 주세요</p>
-    <a href="coach.html" target="_blank">코치 대시보드 <span>노트북 · 발표 화면</span></a>
-    <a href="booth/index.html" target="_blank">부스 웹캠 체험 <span>노트북 · 카메라</span></a>
-    <a href="m.html" target="_blank">회원 모바일 <span>폰 · 또는 미리보기</span></a>
-    <button id="reset">처음부터 다시</button>
-  </div>
-  <div class="qr"><div id="q"></div><b>회원 앱 열기</b><small id="u"></small></div>
+<div class="head">
+  <div class="ey">NOMA GYM 2031 · 커넥티드경험디자인 3팀</div>
+  <h1>노마짐 연결 프로토타입</h1>
+  <p>회원 폰 · 코치 대시보드 · 부스 웹캠, 세 화면이 실시간으로 이어져요.</p>
 </div>
+
+<div class="main">
+  <section class="join">
+    <div class="lb">체험하는 사람</div>
+    <h2>폰으로 QR을 찍어요</h2>
+    <div class="qrbox"><div id="q"></div></div>
+    <p class="how">회원 앱이 열리면 이름을 넣고<br>수업에 들어와요</p>
+    <small id="u"></small>
+  </section>
+
+  <section class="ops">
+    <div class="lb">운영하는 사람 · 노트북에서 열기</div>
+    <a class="row" href="coach.html" target="_blank"><span class="n">01</span><div><b>코치 대시보드</b><span>발표 화면에 띄우고 수업을 시작·종료해요</span></div><i>열기</i></a>
+    <a class="row" href="booth/index.html" target="_blank"><span class="n">02</span><div><b>부스 웹캠 체험</b><span>카메라를 허용하면 자세를 읽어요</span></div><i>열기</i></a>
+    <a class="row" href="m.html" target="_blank"><span class="n">03</span><div><b>회원 화면 미리보기</b><span>폰이 없을 때 노트북에서 회원 앱 보기</span></div><i>열기</i></a>
+    <button class="all" id="openAll">세 화면 한 번에 열기</button>
+    <p class="tip" id="tip">창이 하나만 열리면 주소창 오른쪽에서 팝업을 허용해 주세요</p>
+    <div class="foot"><span id="room"></span><button class="reset" id="reset">처음부터 다시</button></div>
+  </section>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="common.js?v=4"></script>
 <script>
 let made=false;
-NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:240,height:240});document.getElementById('u').textContent=url;});
+NOMA.connect(s=>{if(made||!window.QRCode)return;made=true;const url=NOMA.url(s)+'/m';new QRCode(document.getElementById('q'),{text:url,width:220,height:220});document.getElementById('u').textContent=url;});
 const Q=location.search;
+if(Q)document.querySelectorAll('a.row').forEach(a=>a.href=a.getAttribute('href')+Q);
+const room=new URLSearchParams(Q).get('room');document.getElementById('room').textContent=room?'방 이름 · '+room:'';
 document.getElementById('openAll').onclick=()=>{const W=screen.availWidth,H=screen.availHeight;
  const L=[['coach.html','noma_coach',0,0,Math.round(W*.62),H],['booth/index.html','noma_booth',Math.round(W*.62),0,Math.round(W*.38),Math.round(H*.55)],['m.html','noma_m',Math.round(W*.62),Math.round(H*.55),Math.round(W*.38),Math.round(H*.45)]];
  let n=0;L.forEach(([u,name,x,y,w,h])=>{const win=window.open(u+Q,name,`popup=yes,left=${x},top=${y},width=${w},height=${h}`);if(win)n++;});
