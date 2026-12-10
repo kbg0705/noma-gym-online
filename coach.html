@@ -72,6 +72,11 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 .mrow .k{color:var(--sub)}.mrow .v{font-weight:700}
 .ai{display:flex;gap:10px;font-size:16px;line-height:1.55;color:var(--t2);margin-top:14px}
 .ai svg{flex:none;width:18px;height:18px;margin-top:3px}
+/* 원격 회원 AI 분석 카드: 민트 테두리로 살짝 강조 */
+#jhCard{border:1.5px solid rgba(71,224,212,.45);background:linear-gradient(160deg,rgba(71,224,212,.08),rgba(255,255,255,.015) 60%);box-shadow:0 12px 40px rgba(71,224,212,.08)}
+#jhCard h4{color:var(--mintT)}
+#jhCard .ai{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(71,224,212,.08);border:1px solid rgba(71,224,212,.28);color:var(--t1)}
+#jhCard .ai svg{color:var(--mint)}
 .big{height:72px;border-radius:16px;border:0;background:var(--mint);color:#06201d;font-size:24px;font-weight:800;width:100%}
 .big:disabled{opacity:.35}
 .big.red{background:#2a1716;color:var(--red);border:1px solid rgba(255,107,98,.3)}
@@ -212,7 +217,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=10"></script>
+<script src="common.js?v=11"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -268,7 +273,7 @@ function renderPrep(raw){
  const h=s.cheer;
  $('jhCard').innerHTML=`<h4>원격 참여 회원 · AI 분석</h4><div class="pp"><img src="img/p_jh.png"><div><b>정현</b><span>${booked?`${s.booking?.time||'19:00'} 예약 · 도쿄 원격 존 신주쿠`:'아직 예약 전 · 도쿄 출장 중'}</span></div></div>
   <div style="margin-top:14px"><div class="mrow"><span class="k">수면 · 회복</span><span class="v">${s.condition.sleep} · 64</span></div>
-  <div class="mrow"><span class="k">몸 상태 · 기분</span><span class="v">${s.condition.body} · ${s.condition.mood}</span></div>
+  <div class="mrow"><span class="k">몸 상태 · 기분</span><span class="v">${s.condition.body}${(s.condition.parts||[]).length?' ('+s.condition.parts.join('·').replace(/[&<>"']/g,'')+')':''} · ${s.condition.mood}</span></div>
   <div class="mrow"><span class="k">응원 받는 방법</span><span class="v">${h.mode}${h.mode!=='받지 않기'?` · ${[h.local&&'현장',h.remote&&'원격'].filter(Boolean).join('·')}`:''}</span></div></div>
   <div class="ai">${AI}<span>출장 3일째라 수면이 짧아요. 시작 무게를 1kg 낮추고, 원격이라 자세를 놓치기 쉬우니 중간에 한 번 개인 패널로 봐주세요</span></div>`;
 }
