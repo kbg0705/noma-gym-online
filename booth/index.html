@@ -163,7 +163,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../common.js?v=18"></script>
+<script src="../common.js?v=19"></script>
 <script>addEventListener('DOMContentLoaded',()=>{if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.body,()=>NOMA.guests(NOMA.state).map(g=>g.name).slice(-3).join('·'));});</script>
 <script type="module">
 const q=new URLSearchParams(location.search);
@@ -186,7 +186,17 @@ SEG.forEach(s=>{const i=document.createElement('i');i.style.flex=s.sec;if(s.k===
 
 /* ================= 음성·자막 ================= */
 let sound=q.get('sound')!=='off',lastSpoke=0;
-function say(t,force){if(!sound||!('speechSynthesis'in window))return;const now=performance.now();if(!force&&now-lastSpoke<2400)return;lastSpoke=now;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.08;speechSynthesis.speak(u);}
+// 목소리: 기기에 있는 한국어 여자 목소리 중 가장 자연스러운 걸 골라요
+// (크롬 'Google 한국의' → 맥 '유나 프리미엄/향상됨' → 유나 → 그 밖의 여자 목소리 순)
+let VOICE=null;
+function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));
+  const rank=[/google/i,/yuna.*(premium|프리미엄)/i,/yuna.*(enhanced|향상)/i,/(yuna|유나)/i,/(sora|소라|jimin|지민|seoyeon|서연|sunhi|선희)/i,/(sandy|shelley|flo)/i];
+  for(const r of rank){const v=vs.find(x=>r.test(x.name));if(v){VOICE=v;return;}}VOICE=vs[0]||null;}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice);}
+function say(t,force){if(!sound||!('speechSynthesis'in window))return;const now=performance.now();if(!force&&now-lastSpoke<2400)return;lastSpoke=now;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(VOICE)u.voice=VOICE;
+  // 기계음처럼 들리지 않게 살짝 느리고 부드럽게
+  const g=VOICE&&/google/i.test(VOICE.name);u.rate=g?1.0:0.95;u.pitch=g?1.05:1.08;u.volume=1;speechSynthesis.speak(u);}
 function setSnd(){$('snd').textContent=(sound?'소리 켜짐':'소리 꺼짐')+' · M';}
 $('snd').onclick=()=>{sound=!sound;setSnd();};setSnd();
 // 체험 중간에도 처음부터 다시: 지금 기록을 지우고 2분 프로그램을 새로 시작해요
@@ -379,12 +389,12 @@ function enterSeg(i){
   segI=i;cur=SEG[i];segStart=performance.now();said5=false;st={phase:'down',flags:{}};guide=null;
   const rest=cur.k==='rest';const k=rest?cur.next:cur.k;setDemo(k);
   setLeft(k,rest);stage.classList.toggle('rest',rest);sync({cur:rest?'휴식 · 다음 '+EX[k].name:EX[k].name,curK:k});
-  if(rest){show('잠깐 쉬어요','왼쪽 동작을 미리 봐 두세요',false,0);say('잘했어요. 잠깐 쉬고, 다음은 '+EX[k].name,true);}
+  if(rest){show('잠깐 쉬어요','왼쪽 동작을 미리 봐 두세요',false,0);say('잘했어요! 잠깐 숨 고르고, 다음은 '+EX[k].name+'예요',true);}
   else{const s=stats[k];$('cn').textContent=s.reps;$('gn').textContent=s.good;$('cl').textContent=EX[k].name+' 횟수';$('gt').textContent=EX[k].gauge;$('gp').style.height='0%';
     show(EX[k].name+' 시작해요',EX[k].sub,false,1800);say(EX[k].name+'. '+EX[k].sub,true);}
 }
 function countdown(){mode='count';let n=3;const step=()=>{if(n===0){$('cd').textContent='시작';$('cd').className='';void $('cd').offsetWidth;$('cd').className='on';mode='run';enterSeg(0);return;}
-  $('cd').textContent=n;$('cd').className='';void $('cd').offsetWidth;$('cd').className='on';if(n===3)say('준비',true);n--;setTimeout(step,1000);};step();}
+  $('cd').textContent=n;$('cd').className='';void $('cd').offsetWidth;$('cd').className='on';if(n===3)say('준비됐죠?',true);n--;setTimeout(step,1000);};step();}
 function finish(){
   mode='done';stage.classList.remove('rest');
   const rows=EXORDER.map(k=>{const s=stats[k];return `<tr><td>${EX[k].name}</td><td>${s.reps}회</td><td class="m">${s.good}회</td></tr>`;}).join('');
@@ -394,7 +404,7 @@ function finish(){
   const reps=EXORDER.reduce((a,k)=>a+stats[k].reps,0),good=EXORDER.reduce((a,k)=>a+stats[k].good,0);
   $('dh').textContent=reps&&good>=reps*0.8?'자세가 아주 좋아요!':'수고했어요!';
   $('dt').textContent=!reps?'다음엔 왼쪽 동작을 보면서 같이 따라 해봐요':top?`가장 많이 짚은 곳 · ${top[0]} (${top[1]}번)`:'흐트러진 곳 없이 끝까지 해냈어요';
-  $('done').classList.remove('hide');say('수고했어요. 상체 2분 끝!',true);
+  $('done').classList.remove('hide');say('정말 잘했어요. 오늘도 수고 많았어요!',true);
   const TIPS={};EXORDER.forEach(k=>{const e=Object.entries(stats[k].errs).sort((a,b)=>b[1]-a[1])[0];TIPS[k]=e?`'${e[0]}'가 ${e[1]}번 나왔어요`:'흐트러진 곳 없이 좋았어요';});sync({done:true,tips:TIPS,hrAvg:Math.round(hrSum/Math.max(1,hrN)),cur:'끝'});if(CONNECTED){$('dt').textContent+=' · 코치가 수업을 마치면 폰으로 리포트가 와요';}
   clearTimeout(doneTimer);if(!CONNECTED)doneTimer=setTimeout(toIntro,15000);
 }
@@ -445,7 +455,7 @@ function loop(){
   drawDemo(demoK,(now-t0)/1000);clipTick();
   if(mode==='run'){const el=(now-segStart)/1000,left=cur.sec-el;$('timer').textContent=fmt(left);$('timer').className=left<=5&&cur.k!=='rest'?'last':'';
     fillTL(SEG.slice(0,segI).reduce((a,s)=>a+s.sec,0)+el);
-    if(!said5&&left<=5&&cur.k!=='rest'){said5=true;say('마지막 5초',true);}
+    if(!said5&&left<=5&&cur.k!=='rest'){said5=true;say('마지막 5초, 조금만 더 힘내요!',true);}
     if(left<=0){if(segI+1<SEG.length)enterSeg(segI+1);else finish();}}
   if(!landmarker||vid.readyState<2)return;
   if(vid.currentTime===lastT)return;lastT=vid.currentTime;
