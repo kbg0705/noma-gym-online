@@ -158,8 +158,10 @@ h3{font-size:16px;font-weight:700;margin:28px 0 12px}
   <div class="snack" id="snack"></div>
   <div class="off" id="off">연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
+<style>.nx{display:flex;flex-direction:column;gap:8px}.nx .r{display:flex;align-items:baseline;gap:12px}.nx .r span{width:44px;flex:none;font-size:13px;color:var(--t3,#8a8f98)}.nx .r b{font-size:15px;font-weight:600}.nx .r.cls b{font-size:18px;font-weight:700}.nx .ft{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--t2,#b5bac2)}.nx .loc{padding:2px 8px;border-radius:999px;border:1px solid rgba(71,224,212,.4);color:#47E0D4;font-size:12px;font-weight:600}</style>
 <script src="common.js?v=21"></script>
 <script>
+const NEXTC=()=>`<div class="nx"><div class="r"><span>코치</span><b>소라</b></div><div class="r"><span>날짜</span><b>목 11/12 19:00</b></div><div class="r cls"><span>클래스</span><b>상체 집중</b></div><div class="ft"><span class="loc">도쿄</span>지윤님도 예약했어요</div></div>`;
 const $=id=>document.getElementById(id);
 const IC={
  back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
@@ -280,7 +282,7 @@ const V={
  detail(){const r=S.report||{};const ex=r.ex||[];return nav('동작별 기록','report')+`<div class="body fade">
   <h1>동작별로 보면</h1>
   ${ex.map(e=>`<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between"><b style="font-size:16px">${e.name}</b><span class="sub">${e.good}/${e.reps}회 좋은 자세</span></div><div class="bar"><i style="width:${e.reps?Math.round(e.good/e.reps*100):0}%"></i></div>${e.tip?`<div class="ai" style="margin-top:10px">${IC.ai}<span>${e.tip}</span></div>`:''}</div>`).join('')}
-  <h3>다음 수업 추천</h3><div class="card m"><b>목 11/12 19:00 · 상체 집중</b><div class="sub" style="font-size:13px;margin-top:4px">도쿄 원격 존 · 소라 코치 · 지윤님도 예약했어요</div></div>
+  <h3>다음 수업 추천</h3><div class="card m">${NEXTC()}</div>
  </div>`+foot(btn('다음','toFeel'));},
  feel(){return nav('','detail')+`<div class="body fade"><h1>오늘 운동 어땠어요?</h1><p class="sub" style="margin-top:8px">남겨 주면 다음 수업 강도를 맞춰요</p>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">${['조금 힘들었어요','딱 좋았어요','더 할 수 있었어요'].map(o=>`<button class="chip${draft===o?' on':''}" style="height:56px;border-radius:14px;font-size:16px" data-feel="${o}">${o}</button>`).join('')}</div></div>`+foot(btn('홈으로','finish'));},
@@ -337,7 +339,7 @@ const V={
   <div class="cheer" style="border-bottom:0"><img class="av" src="img/p_jy.png" style="width:28px;height:28px"><div class="mid"><b>지윤</b><p style="margin-top:2px">"도쿄에서도 화이팅!"</p></div></div>
  </div>`+foot(btn('같은 수업 예약하기','bookSame'));},
  classes(){return `<div class="nav" style="padding:0 20px"><b style="font-size:22px">수업</b></div><div class="body fade">
-  <div class="card m"><div class="sub" style="font-size:13px">${S.booking?'예약한 수업':'다음 수업 추천'}</div><div style="font-size:22px;font-weight:700;margin-top:6px">${S.booking?S.booking.time+' · '+esc(S.booking.cls):'목 11/12 19:00 · 상체 집중'}</div><div class="sub" style="font-size:13px;margin-top:4px">${S.booking?esc(S.booking.place):'도쿄 원격 존 · 소라 코치 · 지윤님도 예약했어요'}</div></div>
+  <div class="card m"><div class="sub" style="font-size:13px">${S.booking?'예약한 수업':'다음 수업 추천'}</div>${S.booking?`<div style="font-size:22px;font-weight:700;margin-top:6px">${S.booking.time+' · '+esc(S.booking.cls)}</div><div class="sub" style="font-size:13px;margin-top:4px">${esc(S.booking.place)}</div>`:`<div style="margin-top:8px">${NEXTC()}</div>`}</div>
   <h3>이번 주 시간표</h3>${[['화 11/10','07:30','12분 AMRAP 바벨'],['목 11/12','19:00','상체 집중'],['토 11/14','09:00','20분 서킷 맨몸']].map(r=>`<div class="row"><span class="k">${r[0]}</span><span class="v">${r[1]} · ${r[2]}</span></div>`).join('')}
  </div>`;},
  idle(){return `<div class="center"><i class="nlogo" aria-label="NOMA GYM" style="height:36px;color:#fff"></i><p class="sub" style="margin-top:12px">부스 화면의 QR을 찍으면 시작해요</p></div>`;},
