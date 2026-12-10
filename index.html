@@ -37,6 +37,9 @@ h1{font-size:44px;line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}
 .row i{font-style:normal;font-size:15px;font-weight:700;color:#8FECE3;padding:9px 16px;border-radius:999px;border:1px solid rgba(71,224,212,.35);transition:background .15s,color .15s}
 .row:hover i{background:#47E0D4;color:#111}
 .row:hover .n{color:#8FECE3}
+.row.need{background:rgba(240,122,110,.08)}
+.row.need i{background:#F07A6E;color:#111;border-color:#F07A6E;animation:needp 1.2s ease-in-out infinite}
+@keyframes needp{50%{box-shadow:0 0 0 6px rgba(240,122,110,.25)}}
 .all{margin-top:24px;width:100%;height:64px;border-radius:16px;border:0;background:#47E0D4;color:#111;font:700 20px "Pretendard Variable",sans-serif;cursor:pointer;flex:none}
 .all:hover{background:#6ff0e6}
 
@@ -103,8 +106,14 @@ NOMA.connect(s=>{if(SERVER)makeQR(NOMA.url(s)+'/m'+roomQ);});
 if(Q)document.querySelectorAll('a.row').forEach(a=>a.href=a.getAttribute('href')+Q);
 document.getElementById('openAll').onclick=()=>{const W=screen.availWidth,H=screen.availHeight;
  const L=[['coach.html','noma_coach',0,0,Math.round(W*.62),H],['booth/index.html','noma_booth',Math.round(W*.62),0,Math.round(W*.38),Math.round(H*.55)],['m.html','noma_m',Math.round(W*.62),Math.round(H*.55),Math.round(W*.38),Math.round(H*.45)]];
- let n=0;L.forEach(([u,name,x,y,w,h])=>{const win=window.open(u+Q,name,`popup=yes,left=${x},top=${y},width=${w},height=${h}`);if(win)n++;});
- if(n<3)document.getElementById('tip').style.color='#F07A6E';};
+ // 크롬은 한 번 누를 때 창을 하나만 열어 줘요. 막힌 창은 목록에서 '눌러서 열기'로 바로 보여줘요
+ const rows=[...document.querySelectorAll('a.row')];let blocked=0;
+ L.forEach(([u,name,x,y,w,h],i)=>{const win=window.open(u+Q,name,`popup=yes,left=${x},top=${y},width=${w},height=${h}`);
+  const ok=!!win&&!win.closed;rows[i].classList.toggle('need',!ok);rows[i].querySelector('i').textContent=ok?'열림':'눌러서 열기';if(!ok)blocked++;});
+ const tip=document.getElementById('tip');
+ tip.textContent=blocked?`팝업이 막혀서 ${blocked}개 화면이 안 열렸어요. 목록의 '눌러서 열기'를 누르거나, 주소창 오른쪽에서 팝업을 허용해 주세요`:'세 화면을 모두 열었어요';
+ tip.style.color=blocked?'#F07A6E':'#8FECE3';};
+document.querySelectorAll('a.row').forEach(a=>a.addEventListener('click',()=>{a.classList.remove('need');a.querySelector('i').textContent='열기';}));
 document.getElementById('reset').onclick=()=>{if(confirm('모든 화면을 처음 상태로 돌릴까요?'))NOMA.reset();};
 </script>
 </body>
