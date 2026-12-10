@@ -408,6 +408,7 @@ addEventListener('resize',fitPhone);fitPhone();
 /* ---------- 서버 상태에 맞추기 ---------- */
 const FROM_STAGE={idle:'name',arrived:'arrive',reserved:'reserved',prepared:'ready',waiting:'lobby',live:'live',ended:'ended',sent:'ended',done:'home'};
 let cmsgTimer;
+let MCLIPS={};fetch('voice/index.json').then(r=>r.json()).then(j=>MCLIPS=j).catch(()=>{});
 NOMA.connect((raw,rawPrev)=>{
  $('off').style.display='none';
  const mine=x=>!!(ME&&x&&x.guests&&x.guests[ME.id]);
@@ -425,7 +426,9 @@ NOMA.connect((raw,rawPrev)=>{
   if(forMe){clearTimeout(cmsgTimer);c.className='coachmsg on talking';$('cmsgB').textContent='소라 코치 · 말하는 중';$('cmsgT').textContent=tk.text?'“'+tk.text+'”':'코치 목소리가 연결됐어요…';if(!prev.talk||!prev.talk.on)navigator.vibrate&&navigator.vibrate(60);}
   else if(c.classList.contains('talking')){c.classList.remove('talking');cmsgTimer=setTimeout(()=>c.classList.remove('on'),2500);}}
  if(s.coachMsgs.length>prev.coachMsgs.length){const m=s.coachMsgs[s.coachMsgs.length-1],c=$('cmsg');$('cmsgT').textContent=m.text;$('cmsgB').textContent=m.voice?'소라 코치 · 음성':'소라 코치';c.className='coachmsg on'+(m.voice?' voice':'');if(navigator.vibrate)navigator.vibrate(80);clearTimeout(cmsgTimer);
-  if(m.voice&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(m.text);u.lang='ko-KR';const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)&&/(sunhi|seohyeon|yuna|유나|google)/i.test(v.name));if(v)u.voice=v;u.onstart=()=>c.classList.add('playing');u.onend=()=>{c.classList.remove('playing');cmsgTimer=setTimeout(()=>c.classList.remove('on'),3000);};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  const vf=m.voice&&MCLIPS[String(m.text).replace(/\s*🙌/g,'!').trim()];
+  if(vf){const au=new Audio('voice/'+vf);au.onplay=()=>c.classList.add('playing');au.onended=()=>{c.classList.remove('playing');cmsgTimer=setTimeout(()=>c.classList.remove('on'),3000);};au.play().catch(()=>{});}
+  else if(m.voice&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(m.text);u.lang='ko-KR';const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)&&/(sunhi|seohyeon|yuna|유나|google)/i.test(v.name));if(v)u.voice=v;u.onstart=()=>c.classList.add('playing');u.onend=()=>{c.classList.remove('playing');cmsgTimer=setTimeout(()=>c.classList.remove('on'),3000);};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
   cmsgTimer=setTimeout(()=>c.classList.remove('on'),m.voice?9000:5000);}
  if(scr==='live'||scr==='reserved'||scr==='ready'||scr==='prepare')render();
 });

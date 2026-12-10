@@ -242,7 +242,12 @@ function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynt
   const rank=[/sunhi.*natural/i,/seohyeon.*natural/i,/(jimin|yujin|seoyeon).*natural/i,/natural/i,/yuna.*(premium|프리미엄)/i,/yuna.*(enhanced|향상)/i,/google/i,/(yuna|유나)/i,/(sora|소라|jimin|지민|seoyeon|서연|sunhi|선희|heami|해미)/i,/(sandy|shelley|flo)/i];
   for(const r of rank){const v=vs.find(x=>r.test(x.name));if(v){VOICE=v;break;}}if(!VOICE)VOICE=vs[0]||null;if(typeof setSnd==='function'&&document.getElementById('snd'))setSnd();}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice);}
-function say(t,force){if(!sound||!('speechSynthesis'in window))return;const now=performance.now();if(!force&&now-lastSpoke<2400)return;lastSpoke=now;speechSynthesis.cancel();
+// 자주 나오는 안내 문장은 미리 만든 자연스러운 목소리(선희, 신경망) 파일로 틀어요. 없는 문장만 브라우저 목소리로
+let CLIPS={},VCLIP=null;fetch('../voice/index.json').then(r=>r.json()).then(j=>{CLIPS=j;Object.values(j).forEach(f=>{const a=new Audio('../voice/'+f);a.preload='auto';});}).catch(()=>{});
+const clipKey=t=>String(t).replace(/\s*🙌/g,'!').replace(/!!+/g,'!').trim();
+function playClip(t){const f=CLIPS[clipKey(t)];if(!f)return false;try{if(VCLIP)VCLIP.pause();speechSynthesis.cancel&&speechSynthesis.cancel();VCLIP=new Audio('../voice/'+f);VCLIP.play().catch(()=>{});return true;}catch(e){return false;}}
+window.NOMA_TALKING=()=>(VCLIP&&!VCLIP.paused&&!VCLIP.ended)||('speechSynthesis'in window&&speechSynthesis.speaking);
+function say(t,force){if(!sound)return;const now=performance.now();if(!force&&now-lastSpoke<2400)return;if(CLIPS[clipKey(t)]){lastSpoke=now;playClip(t);return;}if(!('speechSynthesis'in window))return;lastSpoke=now;speechSynthesis.cancel();if(VCLIP)VCLIP.pause();
   const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(VOICE)u.voice=VOICE;
   // 신경망·프리미엄 목소리는 그대로가 가장 사람 같아요. 나머지는 살짝 느리고 부드럽게
   const nat=VOICE&&/(natural|premium|프리미엄|enhanced|향상)/i.test(VOICE.name),g=VOICE&&/google/i.test(VOICE.name);u.rate=nat?1.02:g?1.0:0.95;u.pitch=nat?1.0:g?1.05:1.08;u.volume=1;speechSynthesis.speak(u);}
@@ -271,7 +276,7 @@ const BGM=(()=>{let ac=null,master=null,duck=null,timer=null,step=0,next=0;const
   function level(v){want=v;if(!ac)return;master.gain.setTargetAtTime(v,ac.currentTime,.4);}
   function start(v){init();if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});if(!timer){next=ac.currentTime+.1;timer=setInterval(tick,60);}level(v);}
   // 목소리가 나오는 동안 음악을 확 줄였다가, 끝나면 천천히 돌려요
-  setInterval(()=>{if(!ac)return;const talk='speechSynthesis'in window&&speechSynthesis.speaking;duck.gain.setTargetAtTime(talk?.22:1,ac.currentTime,talk?.06:.5);},100);
+  setInterval(()=>{if(!ac)return;const talk=window.NOMA_TALKING?window.NOMA_TALKING():('speechSynthesis'in window&&speechSynthesis.speaking);duck.gain.setTargetAtTime(talk?.22:1,ac.currentTime,talk?.06:.5);},100);
   const unlock=()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});};['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock));
   return {start,level,get on(){return want>0}};})();
 function bgm(){const m=typeof mode==='string'?mode:'intro';if(!sound||q.get('music')==='off'){BGM.level(0);return;}BGM.start(['run','count','wait'].includes(m)?.24:.12);}
@@ -471,7 +476,7 @@ function enterSeg(i){
   segI=i;cur=SEG[i];segStart=performance.now();said5=false;st={phase:'down',flags:{}};guide=null;
   const rest=cur.k==='rest';const k=rest?cur.next:cur.k;setDemo(k);
   setLeft(k,rest);stage.classList.toggle('rest',rest);sync({cur:rest?'휴식 · 다음 '+EX[k].name:EX[k].name,curK:k});
-  if(rest){show('잠깐 쉬어요','왼쪽 동작을 미리 봐 두세요',false,0);say('잘했어요! 잠깐 숨 고르고, 다음은 '+EX[k].name+'예요',true);}
+  if(rest){show('잠깐 쉬어요','왼쪽 동작을 미리 봐 두세요',false,0);say('잘했어요! 잠깐 숨 고르고, 다음은 '+EX[k].name+(k==='curl'?'이에요':'예요'),true);}
   else{const s=stats[k];$('cn').textContent=s.reps;$('gn').textContent=s.good;$('cl').textContent=EX[k].name+' 횟수';$('gt').textContent=EX[k].gauge;$('gp').style.height='0%';
     show(EX[k].name+' 시작해요',EX[k].sub,false,1800);say(EX[k].name+'. '+EX[k].sub,true);}
 }
