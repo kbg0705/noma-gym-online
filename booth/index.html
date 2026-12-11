@@ -167,6 +167,8 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
 #callC.called .h small{color:#F5B544}
 #callHint{position:absolute;right:56px;bottom:190px;display:none;align-items:center;gap:10px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:rgba(8,12,13,.7);border:1px solid rgba(255,255,255,.16);font-size:17px;font-weight:600;color:rgba(255,255,255,.78);z-index:5}
 #callHint.on{display:inline-flex}
+#intro .callN{display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(71,224,212,.1);border:1px solid rgba(71,224,212,.3);font-size:17px;font-weight:600;color:#8FECE3;line-height:1.4}
+#intro.coach .callN{display:flex}
 </style>
 </head>
 <body>
@@ -215,7 +217,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-ser
     <h1>왼쪽 동작을 따라<br>상체 2분, 같이 해봐요</h1>
     <div class="desc">카메라가 팔의 움직임을 읽고, 자세가 흐트러지면 바로 고칠 곳을 짚어줘요.<br>맨손으로 해도 괜찮아요. 영상은 저장되지 않아요.</div>
     <div class="prog"><div><b>숄더 프레스</b>35초</div><div><b>래터럴 레이즈</b>30초</div><div><b>바이셉 컬</b>30초</div></div>
-    <div class="wait"><i></i><span id="wt">화면 앞에 서면 바로 시작해요</span></div><div id="qrBox"><div id="qrImg"></div><p>QR을 찍고 입장해요</p><small>폰과 이 노트북이 같은 와이파이여야 해요</small></div><div class="bar"><b id="wb"></b></div>
+    <div class="callN"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>운동 중 도움이 필요하면 한 손을 머리 위로 들어요. 소라 코치를 불러 드려요</span></div><div class="wait"><i></i><span id="wt">화면 앞에 서면 바로 시작해요</span></div><div id="qrBox"><div id="qrImg"></div><p>QR을 찍고 입장해요</p><small>폰과 이 노트북이 같은 와이파이여야 해요</small></div><div class="bar"><b id="wb"></b></div>
     <button id="start">▶ 지금 바로 시작하기</button>
     <div class="hint" id="load">준비 중이에요…</div>
   </div>
@@ -625,7 +627,7 @@ if(window.NOMA)NOMA.connect((s,prev)=>{CONNECTED=true;
 const CALL={sugAt:-1e9,sug:false,hold:0,called:false,ack:false,why:'',FL:[],hot:0,tmr:0};
 function callUI(){const c=$('callC'),run=CONNECTED&&['run','wait','count'].includes(mode);
   c.classList.toggle('on',run&&(CALL.sug||CALL.called||CALL.ack));c.classList.toggle('called',CALL.called&&!CALL.ack);c.classList.toggle('ack',CALL.ack);
-  $('callHint').classList.toggle('on',run&&mode==='run'&&!c.classList.contains('on'));}
+  $('callHint').classList.toggle('on',run&&!c.classList.contains('on'));}
 function callSuggest(why,voice){const now=performance.now();if(!CONNECTED||CALL.called||CALL.sug||now-CALL.sugAt<30000)return;
   CALL.sug=true;CALL.sugAt=now;CALL.why=why;$('ccS').textContent='AI 코치 · 제안';$('ccB').textContent='소라 코치를 불러 볼까요?';
   $('ccP').textContent=why+' 소라 코치가 직접 봐 드릴 수 있어요.';$('ccH').textContent='한 손을 머리 위로 들면 코치를 불러요';$('ccPb').style.width='0%';
@@ -647,7 +649,7 @@ function callGesture(lm,now){if(!CONNECTED||CALL.called||!['run','wait'].include
     if(!CALL.sug&&k>.25){CALL.sug=true;CALL.why=CALL.why||'';$('ccS').textContent='손을 들었어요';$('ccB').textContent='소라 코치를 부를게요';$('ccP').textContent='그대로 잠깐만 들고 있어요.';$('ccH').textContent='손을 계속 들고 있어요';callUI();}
     $('ccPb').style.width=(k*100)+'%';if(k>=1){CALL.hold=0;callCoach('손 들기');}}
   else if(CALL.hold){CALL.hold=0;$('ccPb').style.width='0%';}}
-setInterval(()=>{if(!CONNECTED||mode!=='run')return;if(HR>=158)CALL.hot++;else CALL.hot=0;
+setInterval(()=>{callUI();if(!CONNECTED||mode!=='run')return;if(HR>=158)CALL.hot++;else CALL.hot=0;
   if(CALL.hot>=6)callSuggest('많이 힘들어 보여요.','많이 힘들어 보여요. 소라 코치를 불러 볼까요? 한 손을 머리 위로 들어 주세요.');callUI();},1000);
 addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C')callCoach('버튼');});
 $('callC').addEventListener('click',()=>{if(!CALL.called)callCoach('화면 누르기');});
