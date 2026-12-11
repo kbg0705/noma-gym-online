@@ -631,7 +631,7 @@ function callUI(){const c=$('callC'),run=CONNECTED&&['run','wait','count'].inclu
 function callSuggest(why,voice){const now=performance.now();if(!CONNECTED||CALL.called||CALL.sug||now-CALL.sugAt<30000)return;
   CALL.sug=true;CALL.sugAt=now;CALL.why=why;$('ccS').textContent='AI 코치 · 제안';$('ccB').textContent='소라 코치를 불러 볼까요?';
   $('ccP').textContent=why+' 소라 코치가 직접 봐 드릴 수 있어요.';$('ccH').textContent='한 손을 머리 위로 들면 코치를 불러요';$('ccPb').style.width='0%';
-  say(voice,true);clearTimeout(CALL.tmr);CALL.tmr=setTimeout(()=>{if(!CALL.called){CALL.sug=false;callUI();}},14000);callUI();}
+  say(voice,true);clearTimeout(CALL.tmr);CALL.tmr=setTimeout(()=>{if(!CALL.called){CALL.sug=false;callUI();}},20000);callUI();}
 function callFlag(){const now=performance.now();CALL.FL.push(now);CALL.FL=CALL.FL.filter(t=>now-t<25000);
   if(CALL.FL.length>=3)callSuggest('같은 곳을 계속 고치고 있어요.','같은 곳을 계속 고치고 있어요. 소라 코치를 불러 볼까요? 한 손을 머리 위로 들어 주세요.');}
 function callCoach(how){if(!CONNECTED||CALL.called)return;CALL.called=true;CALL.ack=false;CALL.sug=false;clearTimeout(CALL.tmr);
@@ -639,7 +639,7 @@ function callCoach(how){if(!CONNECTED||CALL.called)return;CALL.called=true;CALL.
   NOMA.patch({call:{on:true,ack:false,t:Date.now(),why:CALL.why,how}});say('소라 코치를 불렀어요. 운동은 계속하면서 기다려요.',true);callUI();}
 function callAck(){if(!CALL.called||CALL.ack)return;CALL.ack=true;$('ccS').textContent='사람 코치 연결';$('ccB').textContent='소라 코치가 보고 있어요';$('ccP').textContent='코치가 하는 말이 이 화면과 스피커로 바로 들려요.';
   say('소라 코치가 지금 보고 있어요.',true);clearTimeout(CALL.tmr);CALL.tmr=setTimeout(()=>{CALL.called=false;CALL.ack=false;CALL.FL=[];callUI();},7000);callUI();}
-function callReset(){clearTimeout(CALL.tmr);Object.assign(CALL,{sugAt:-1e9,sug:false,hold:0,called:false,ack:false,why:'',FL:[],hot:0});callUI();}
+function callReset(){clearTimeout(CALL.tmr);Object.assign(CALL,{run0:0,auto:false,sugAt:-1e9,sug:false,hold:0,called:false,ack:false,why:'',FL:[],hot:0});callUI();}
 // 한 손만 머리 위로 (다른 손은 어깨 아래): 숄더 프레스(두 손 위)와 헷갈리지 않아요
 function callGesture(lm,now){if(!CONNECTED||CALL.called||!['run','wait'].includes(mode))return;
   let up=false;if(lm&&vis(lm,[0,11,12],.5)){const nose=lm[0].y;
@@ -649,7 +649,9 @@ function callGesture(lm,now){if(!CONNECTED||CALL.called||!['run','wait'].include
     if(!CALL.sug&&k>.25){CALL.sug=true;CALL.why=CALL.why||'';$('ccS').textContent='손을 들었어요';$('ccB').textContent='소라 코치를 부를게요';$('ccP').textContent='그대로 잠깐만 들고 있어요.';$('ccH').textContent='손을 계속 들고 있어요';callUI();}
     $('ccPb').style.width=(k*100)+'%';if(k>=1){CALL.hold=0;callCoach('손 들기');}}
   else if(CALL.hold){CALL.hold=0;$('ccPb').style.width='0%';}}
-setInterval(()=>{callUI();if(!CONNECTED||mode!=='run')return;if(HR>=158)CALL.hot++;else CALL.hot=0;
+setInterval(()=>{callUI();if(!CONNECTED||mode!=='run'){if(mode!=='run')CALL.run0=0;return;}
+  // 시연용: 조건을 기다리지 않고 운동 시작 20초 뒤 한 번은 꼭 사람 코치 부르기를 제안해요
+  if(!CALL.run0)CALL.run0=Date.now();if(!CALL.auto&&Date.now()-CALL.run0>=20000){CALL.auto=true;CALL.sugAt=-1e9;callSuggest('조금 어려워 보여요.','조금 어렵나요? 소라 코치를 불러 볼까요? 한 손을 머리 위로 들어 주세요.');}if(HR>=158)CALL.hot++;else CALL.hot=0;
   if(CALL.hot>=6)callSuggest('많이 힘들어 보여요.','많이 힘들어 보여요. 소라 코치를 불러 볼까요? 한 손을 머리 위로 들어 주세요.');callUI();},1000);
 addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C')callCoach('버튼');});
 $('callC').addEventListener('click',()=>{if(!CALL.called)callCoach('화면 누르기');});
