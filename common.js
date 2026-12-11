@@ -41,6 +41,8 @@ window.NOMA = (() => {
   const T = 'nomagym-3team/' + ROOM + '/';
   const myId = Math.random().toString(36).slice(2, 10);
   let client = null, seq = 0, waiting = {};
+  // 실시간 신호(부스 카메라 영상 연결 등): 필요한 화면만 구독해요. 상태에는 남기지 않아요
+  let sigOn = false; const sigSubs = [];
   function applyOp(op) {
     if (state && (state._seen || []).includes(op.id)) return;
     const prev = state, s = op.type === 'reset' ? initial() : clone(state || initial());
@@ -57,11 +59,13 @@ window.NOMA = (() => {
       client = window.mqtt.connect(BROKER, { clientId: 'noma-' + myId, reconnectPeriod: 2000, connectTimeout: 8000, clean: true });
       client.on('connect', () => {
         client.subscribe([T + 'state', T + 'op'], { qos: 1 });
+        if (sigOn) client.subscribe(T + 'sig', { qos: 0 });
         // 방에 아직 상태가 없으면 처음 상태를 만들어요
         setTimeout(() => { if (!state) { state = initial(); client.publish(T + 'state', JSON.stringify(state), { retain: true, qos: 1 }); emit(null); } }, 1500);
       });
       client.on('message', (topic, buf) => {
         let d; try { d = JSON.parse(buf.toString()); } catch (e) { return; }
+        if (topic === T + 'sig') { if (d.from !== myId) sigSubs.forEach(f => { try { f(d); } catch (e) { console.warn(e); } }); return; }
         if (topic === T + 'state') { if (!state || (d.v || 0) > (state.v || 0)) { const prev = state; state = d; emit(prev); } }
         else if (topic === T + 'op') applyOp(d);
       });
@@ -90,6 +94,9 @@ window.NOMA = (() => {
   }
   return {
     connect,
+    id: myId,
+    sig: o => { if (!SERVER && client && client.connected) client.publish(T + 'sig', JSON.stringify({ ...o, from: myId }), { qos: 0 }); },
+    onSig: f => { sigSubs.push(f); if (!sigOn) { sigOn = true; if (client && client.connected) client.subscribe(T + 'sig', { qos: 0 }); } },
     get state() { return state; },
     patch: o => SERVER ? postServer('/api/patch', o) : sendOp('patch', o),
     push: (key, item) => SERVER ? postServer('/api/push', { key, item }) : sendOp('push', { key, item }),

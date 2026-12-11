@@ -195,6 +195,25 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 #qr .box p{margin-top:16px;font-size:18px;font-weight:700}#qr .box small{display:block;margin-top:6px;color:#555;font-size:14px}
 #off{position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:14px;color:var(--warn);display:none}
 .nlogo{display:inline-block;aspect-ratio:1529/408;background:currentColor;-webkit-mask:url(img/noma_logo.svg) center/contain no-repeat;mask:url(img/noma_logo.svg) center/contain no-repeat;vertical-align:middle;flex:none}
+/* 원격 회원 부스 카메라 실시간 */
+.fcam{position:relative;height:280px;margin-top:22px;border-radius:20px;overflow:hidden;background:#050707;border:1px solid rgba(71,224,212,.35);flex:none}
+.fcam video,.fcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.fcam.rtc video{display:block}.fcam.jpg:not(.rtc) img{display:block}
+.fcam .ctop{position:absolute;left:14px;right:14px;top:12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);z-index:2}
+.fcam .lv{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:rgba(240,87,79,.9);font-size:12px;font-weight:800;letter-spacing:.04em;text-shadow:none;opacity:.35}
+.fcam.rtc .lv,.fcam.jpg .lv{opacity:1}.fcam .lv i{width:7px;height:7px;border-radius:50%;background:#fff;animation:camb 1.2s infinite}
+.fcam .fst{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);font-size:16px;font-weight:600}
+.fcam .fst i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(71,224,212,.25);border-top-color:var(--mint);animation:fspin 1s linear infinite}
+@keyframes fspin{to{transform:rotate(360deg)}}
+.fcam.rtc .fst,.fcam.jpg .fst{display:none}
+/* 회원이 사람 코치를 불렀을 때 */
+#cam #alert.call{background:rgba(48,32,6,.9);border:1.5px solid #F5B544}
+#cam #alert.call p{color:#FFE2A8}
+#cam #alert.call button#openFocus{background:#F5B544;color:#111}
+.pri.call{border-color:#F5B544!important;box-shadow:0 0 0 3px rgba(245,181,68,.18)}
+.plb.call{background:rgba(245,181,68,.18)!important;color:#F5B544!important}
+.talk.ring{animation:tRing 1.4s ease-in-out 6;border-color:#F5B544}
+@keyframes tRing{50%{box-shadow:0 0 0 8px rgba(245,181,68,.25)}}
 </style>
 </head>
 <body>
@@ -252,6 +271,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
     </div>
     <div id="focus">
       <div class="hdr"><img id="fImg" src="img/p_jh.png?f"><span class="av" id="fIni" style="display:none;width:76px;height:76px;font-size:30px;box-shadow:0 0 0 3px var(--mint)"></span><div><b id="fName">정현</b><span><em id="fLoc" style="font-style:normal">도쿄 짐 · 신주쿠 3번 룸</em> · 응원 <em id="fCheer" style="font-style:normal"></em></span></div><div style="flex:1"></div><button class="ghost xbtn" id="closeFocus" aria-label="닫기" title="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="fcam" id="fCam"><video id="fVid" autoplay playsinline muted></video><img id="fJpg" alt=""><div class="ctop"><span class="lv"><i></i>LIVE</span><span id="fCamL">도쿄 짐 부스 카메라 · 실시간</span></div><div class="fst"><i></i><span id="fCamS">부스 카메라를 연결하고 있어요</span></div></div>
       <div class="fk"><div><div class="l">심박</div><div class="n" id="fHr">128<small>bpm</small></div></div><div><div class="l" id="fEx">숄더 프레스</div><div class="n" id="fReps">0<small>회</small></div></div><div><div class="l">좋은 자세</div><div class="n" id="fGood" style="color:var(--mintT)">0<small>회</small></div></div></div>
       <div style="margin-top:26px;font-size:15px;color:var(--sub);font-weight:600" id="fLogL">자세 피드백 기록 · 부스 카메라</div>
       <div class="log" id="fLog"></div>
@@ -292,7 +312,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=21"></script>
+<script src="common.js?v=22"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -313,6 +333,7 @@ const VIRT=[
  {n:'준호',loc:'서울',cond:82,w:'17.5kg',cheer:'함께',memo:'좋음',hr:137},
 ];
 // 폰으로 들어온 회원(guests)을 맨 위에, 나머지는 화면용 가상 회원으로 11명을 채워요
+let CALLSEEN=null,CALLDING=null;
 let M=[JH,...VIRT],SELG=null,SELV=null;let REP=null;const SENTV=new Set();const repKey=m=>m.gid||m.n;const GOBJ={};
 function guestsOf(s){return NOMA.guests(s);}
 function gv(s,gid){const G=(gid&&s.guests&&s.guests[gid])||{};let st=s.stage;if(st==='idle')st=gid?(G.stage||'arrived'):'idle';
@@ -372,7 +393,9 @@ function renderLive(s){
  // AI 우선순위: 실제로 들어온 회원(도쿄)은 항상 맨 위, 그 아래는 반 회원 중 지금 봐야 할 사람
  const eh=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const real=M.filter(m=>m.me&&m.gid);
- const realRows=real.map(m=>({top:1,n:eh(m.n),lb:'도쿄 짐',p:err?`부스 카메라: ${eh(err)}`:`심박 ${m.liveHr||m.hr}bpm · 도쿄에 있어 자세 확인이 필요해요`,gid:m.gid}));
+ const CALLON=!!(s.call&&s.call.on&&!s.call.ack&&(s.call.t||0)>=(s.liveStart||0)&&CALLSEEN!==s.call.t);
+ if(CALLON&&CALLDING!==s.call.t){CALLDING=s.call.t;ding();}
+ const realRows=real.map(m=>CALLON?({top:1,call:1,n:eh(m.n),lb:'코치 호출',p:`✋ ${s.call.how==='손 들기'?'손을 들어 코치를 불렀어요':'코치를 직접 불렀어요'} · ${eh(s.call.why||'도움이 필요해요')}`,gid:m.gid}):({top:1,n:eh(m.n),lb:'도쿄 짐',p:err?`부스 카메라: ${eh(err)}`:`심박 ${m.liveHr||m.hr}bpm · 도쿄에 있어 자세 확인이 필요해요`,gid:m.gid}));
  const cand=M.filter(m=>!m.me).map(m=>{const hr=m.liveHr||m.hr;let sc=0,p='';
   if(hr>165){sc=100+hr-165;p=`심박 ${hr}bpm · 계속 올라가는 중`;}
   else if(m.n==='민서'){sc=60;p=`심박 ${hr}bpm · 오늘 컨디션 58`;}
@@ -382,9 +405,11 @@ function renderLive(s){
   else if(m.cond<70){sc=20+(70-m.cond);p=`컨디션 ${m.cond} · 강도 조절 필요`;}
   return {n:m.n,vn:m.n,lb:m.loc==='도쿄'?'도쿄 짐':'서울 짐',p,sc};}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc);
  $('priL').innerHTML=[...realRows,...cand].slice(0,Math.max(3,realRows.length))
-  .map((r,i)=>`<div class="pri${r.top?' top':''}"${r.gid?` data-gid="${r.gid}"`:` data-vn="${r.vn}"`}><div class="no">${i+1}</div><div><b>${r.n}<span class="plb${r.lb==='도쿄 짐'?' tk':''}">${r.lb}</span></b><p>${r.p}</p></div>${`<button class="seeB${r.gid?'':' v'}" ${r.gid?`data-gid="${r.gid}"`:`data-vn="${r.vn}"`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>자세 보기</button>`}</div>`).join('');
+  .map((r,i)=>`<div class="pri${r.top?' top':''}${r.call?' call':''}"${r.gid?` data-gid="${r.gid}"`:` data-vn="${r.vn}"`}><div class="no">${i+1}</div><div><b>${r.n}<span class="plb${r.lb==='도쿄 짐'?' tk':''}${r.call?' call':''}">${r.lb}</span></b><p>${r.p}</p></div>${`<button class="seeB${r.gid?'':' v'}" ${r.gid?`data-gid="${r.gid}"`:`data-vn="${r.vn}"`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>자세 보기</button>`}</div>`).join('');
  if(!alertShown&&(err||el>=8)){alertShown=true;$('alert').classList.add('on');}
  if(err)$('alertP').textContent='도쿄 '+(selName()||'정현')+'님 · '+err;
+ $('alert').classList.toggle('call',CALLON);if(CALLON&&!$('focus').classList.contains('on')){$('alert').classList.add('on');$('alertP').textContent=`도쿄 ${selName()||'정현'}님이 사람 코치를 불렀어요 · ${s.call.why||'도움이 필요해요'}`;}
+ if(CALLON&&$('focus').classList.contains('on')&&!SELV)callAckC();
  // 개인 패널
  if(SELV){const vm=M.find(m=>m.n===SELV)||M[1];renderVFocus(vm,bo);return;}
  setFocusHead(null);
@@ -518,7 +543,7 @@ $('sentPop').addEventListener('click',async e=>{
  if(e.target.id==='popMore'||e.target.id==='sentPop'){$('sentPop').classList.remove('on');}});
 document.addEventListener('click',async e=>{
  const t=e.target;
- if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now()});}
+ if(t.id==='startBtn'){await NOMA.patch({stage:'live',liveStart:Date.now(),call:{on:false,ack:false}});}
  const rr=t.closest('#endT tr[data-rep]');if(rr&&rr.dataset.rep!==REP){REP=rr.dataset.rep;$('comment').value='';if(!rr.dataset.gid)render();}
  const vr=t.closest('[data-vn]');if(vr&&S&&S.stage==='live'){SELV=vr.dataset.vn;$('focus').classList.add('on');$('alert').classList.remove('on');render();return;}
  const gr=t.closest('[data-gid]');if(gr){SELV=null;SELG=gr.dataset.gid;if(S&&S.stage==='live'){$('focus').classList.add('on');$('alert').classList.remove('on');NOMA.patch({focus:SELG});}render();}
@@ -546,6 +571,33 @@ document.addEventListener('click',async e=>{
 function makeQR(){if(!S||!window.QRCode)return;const url=NOMA.url(S)+'/m';$('qrImg').innerHTML='';new QRCode($('qrImg'),{text:url,width:320,height:320});$('qrUrl').textContent=url;}
 const qrWait=setInterval(()=>{if(S&&window.QRCode){makeQR();clearInterval(qrWait);}},300);
 if(window.NOMA&&NOMA.nameSwap)NOMA.nameSwap(document.getElementById('stage'),selName);
+
+/* ================= 사람 코치 호출 받기 ================= */
+
+function callAckC(){const c=S&&S.call;if(!c||!c.on||c.ack||CALLSEEN===c.t)return;CALLSEEN=c.t;NOMA.patch({call:{ack:true,ackT:Date.now()}});
+  const tk=$('talk');tk.classList.remove('ring');void tk.offsetWidth;tk.classList.add('ring');$('talkT').textContent=`${focusName()}님이 불렀어요 · 눌러서 바로 말하기`;setTimeout(()=>{tk.classList.remove('ring');},9000);}
+function ding(){try{const C=window.AudioContext||window.webkitAudioContext;const ac=ding.ac||(ding.ac=new C());if(ac.state==='suspended')ac.resume();
+  [[880,0],[1175,.16]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;const t=ac.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55);});}catch(e){}}
+/* ================= 원격 회원 부스 카메라 실시간 보기 =================
+   개인 패널을 열면 도쿄 부스에 영상을 요청해요(WebRTC, 신호는 MQTT). 7초 안에 안 붙으면 작은 사진 스트림으로 보여 줘요. */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const iceDone=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}});});
+const CAM={pc:null,t0:0,jpgT:0,nocam:0};
+function camState(){const c=$('fCam');const rtc=!!(CAM.pc&&CAM.pc.connectionState==='connected'&&$('fVid').videoWidth);const jpg=Date.now()-CAM.jpgT<2500;
+  c.classList.toggle('rtc',rtc);c.classList.toggle('jpg',jpg);
+  $('fCamS').textContent=Date.now()-CAM.nocam<5000?'부스 카메라가 아직 꺼져 있어요 · 회원이 운동을 시작하면 보여요':'부스 카메라를 연결하고 있어요';}
+function camStop(){if(CAM.pc){CAM.pc.close();CAM.pc=null;if(NOMA.sig)NOMA.sig({k:'bye'});}CAM.t0=0;$('fVid').srcObject=null;camState();}
+setInterval(()=>{if(!window.NOMA||!NOMA.sig)return;const want=$('focus').classList.contains('on')&&!SELV;$('fCam').style.display=SELV?'none':'';
+  if(!want){if(CAM.t0)camStop();return;}if(!CAM.t0)CAM.t0=Date.now();
+  const ok=CAM.pc&&CAM.pc.connectionState==='connected';if(!ok)NOMA.sig({k:'want',jpg:Date.now()-CAM.t0>7000});camState();},1500);
+setInterval(camState,500);
+if(window.NOMA&&NOMA.onSig)NOMA.onSig(async d=>{if(d.to!==NOMA.id)return;
+  if(d.k==='offer'){if(!CAM.t0)return;try{if(CAM.pc)CAM.pc.close();const pc=new RTCPeerConnection(ICE);CAM.pc=pc;
+    pc.ontrack=e=>{const v=$('fVid');v.srcObject=e.streams[0]||new MediaStream([e.track]);v.play().catch(()=>{});};
+    await pc.setRemoteDescription(d.sdp);await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);NOMA.sig({k:'ans',to:d.from,sdp:pc.localDescription.toJSON()});}catch(e){console.warn('rtc',e);}}
+  else if(d.k==='jpg'){if(!CAM.t0)return;CAM.jpgT=Date.now();$('fJpg').src=d.d;}
+  else if(d.k==='nocam')CAM.nocam=Date.now();
+});
 </script>
 </body>
 </html>
