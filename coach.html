@@ -214,6 +214,12 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 .plb.call{background:rgba(245,181,68,.18)!important;color:#F5B544!important}
 .talk.ring{animation:tRing 1.4s ease-in-out 6;border-color:#F5B544}
 @keyframes tRing{50%{box-shadow:0 0 0 8px rgba(245,181,68,.25)}}
+.tin{display:flex;gap:10px;margin:-10px 0 22px}
+.tin input{flex:1;height:48px;padding:0 16px;border-radius:14px;background:#111;border:1px solid var(--line);color:#fff;font:inherit;font-size:16px}
+.tin input:focus{outline:none;border-color:var(--mint)}
+.tin button{height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--mint);color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.tin button:disabled{opacity:.35;cursor:default}
+.talk.warn{border-color:#F5B544}.talk.warn #talkS{color:#FFE2A8}
 </style>
 </head>
 <body>
@@ -276,6 +282,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
       <div style="margin-top:26px;font-size:15px;color:var(--sub);font-weight:600" id="fLogL">자세 피드백 기록 · 부스 카메라</div>
       <div class="log" id="fLog"></div>
       <div class="talk" id="talk"><button id="talkBtn" aria-label="말하기"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg></button><div class="tk"><b id="talkT">눌러서 정현님에게 말하기</b><p id="talkS">말한 내용이 정현님 폰과 도쿄 짐 부스에 바로 전해져요</p></div><div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="tin"><input id="talkIn" placeholder="말 대신 직접 입력해서 보내도 돼요" autocomplete="off"><button id="talkSend" disabled>보내기</button></div>
       <div style="font-size:15px;color:var(--sub);font-weight:600" id="qmL">정현 폰으로 바로 보내기</div>
       <div class="qm" id="qm"></div>
     </div>
@@ -444,23 +451,37 @@ function waveLoop(){if(!TALK)return;const bars=[...document.querySelectorAll('#w
  if(TALK.an){const d=new Uint8Array(TALK.an.frequencyBinCount);TALK.an.getByteFrequencyData(d);lv=bars.map((_,i)=>d[2+i*3]/255);}
  bars.forEach((b,i)=>{const v=lv?lv[i]:(.25+.75*Math.abs(Math.sin(performance.now()/140+i*.7))*Math.random());b.style.height=(6+v*38)+'px';});
  TALK.raf=requestAnimationFrame(waveLoop);}
-async function startTalk(){if(TALK)return;const to=focusTo(),nm=focusName();TALK={to,nm,text:'',fin:'',t:Date.now()};
+async function startTalk(){if(TALK)return;const to=focusTo(),nm=focusName();TALK={to,nm,text:'',fin:'',t:Date.now(),err:''};
  $('talk').className='talk on';$('talkT').textContent=`${nm}님에게 말하는 중 · 다시 누르면 보내요`;$('talkS').textContent='듣고 있어요…';
  NOMA.patch({talk:{on:true,to,text:'',t:Date.now()}});
- try{const ms=await navigator.mediaDevices.getUserMedia({audio:true});if(!TALK){ms.getTracks().forEach(t=>t.stop());return;}const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=128;ac.createMediaStreamSource(ms).connect(an);Object.assign(TALK,{ms,ac,an});}catch(e){}
+ try{const ms=await navigator.mediaDevices.getUserMedia({audio:true});if(!TALK){ms.getTracks().forEach(t=>t.stop());return;}const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=128;ac.createMediaStreamSource(ms).connect(an);Object.assign(TALK,{ms,ac,an});}
+ catch(e){if(TALK)TALK.err='마이크를 쓸 수 없어요 · 주소창에서 마이크를 허용하거나 아래에 입력해 보내 주세요';}
  if(SR){try{const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;let lastP=0;
-  r.onresult=e=>{if(!TALK)return;let fin='',itm='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else itm+=x[0].transcript;}TALK.fin=fin;TALK.text=(fin+' '+itm).trim();$('talkS').textContent='“'+TALK.text+'”';
-   if(Date.now()-lastP>700){lastP=Date.now();NOMA.patch({talk:{on:true,to:TALK.to,text:TALK.text,t:Date.now()}});}};
-  r.onerror=()=>{};r.start();TALK.rec=r;}catch(e){}}
- if(!SR)$('talkS').textContent='말하는 소리가 정현님에게 전해지고 있어요';
+  r.onresult=e=>{const T=TALK||r._T;if(!T)return;let fin='',itm='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else itm+=x[0].transcript;}T.fin=fin;T.text=(fin+' '+itm).trim();if(TALK)$('talkS').textContent='“'+T.text+'”';
+   if(TALK&&Date.now()-lastP>700){lastP=Date.now();NOMA.patch({talk:{on:true,to:TALK.to,text:TALK.text,t:Date.now()}});}};
+  r.onerror=e=>{const T=TALK||r._T;if(!T)return;const M={'not-allowed':'마이크 권한이 막혀 있어요 · 주소창에서 허용하거나 아래에 입력해 보내 주세요','service-not-allowed':'이 브라우저에서는 음성 인식을 쓸 수 없어요 · 아래에 입력해 보내 주세요','network':'음성 인식 서버에 연결하지 못했어요 · 아래에 입력해 보내 주세요','audio-capture':'마이크를 찾지 못했어요 · 아래에 입력해 보내 주세요'};
+   if(M[e.error]){T.err=M[e.error];if(TALK){$('talk').classList.add('warn');$('talkS').textContent=T.err;}}};
+  r.onend=()=>{r._done=true;if(r._res)r._res();};
+  r._T=TALK;r.start();TALK.rec=r;}catch(e){TALK.err='음성 인식을 시작하지 못했어요 · 아래에 입력해 보내 주세요';}}
+ else TALK.err='이 브라우저는 음성을 글자로 바꾸지 못해요(크롬에서 돼요) · 아래에 입력해 보내 주세요';
+ if(TALK.err){$('talk').classList.add('warn');$('talkS').textContent=TALK.err;}
  waveLoop();}
-function stopTalk(){if(!TALK)return;const T=TALK;TALK=null;cancelAnimationFrame(T.raf);try{T.rec&&T.rec.stop();}catch(e){}try{T.ms&&T.ms.getTracks().forEach(t=>t.stop());T.ac&&T.ac.close();}catch(e){}
- const text=(T.text||'').trim()||'좋아요, 지금처럼 끝까지 같이 가요!';
- NOMA.patch({talk:{on:false,to:T.to,text:'',t:Date.now()}});
- NOMA.push('coachMsgs',T.to?{text,t:Date.now(),to:T.to,voice:1}:{text,t:Date.now(),voice:1});
- document.querySelectorAll('#wave i').forEach(b=>b.style.height='6px');
- $('talk').className='talk sent';$('talkT').textContent=`${T.nm}님에게 전달했어요 ✓`;$('talkS').textContent='“'+text+'”';
+function sendVoice(to,nm,text){
+ NOMA.push('coachMsgs',to?{text,t:Date.now(),to,voice:1}:{text,t:Date.now(),voice:1});
+ $('talk').className='talk sent';$('talkT').textContent=`${nm}님에게 전달했어요 ✓`;$('talkS').textContent='“'+text+'”';
  setTimeout(()=>{if(!TALK&&$('talk').classList.contains('sent')){$('talk').className='talk';$('talkT').textContent=`눌러서 ${focusName()}님에게 말하기`;$('talkS').textContent=`말한 내용이 ${focusName()}님 폰과 도쿄 짐 부스에 바로 전해져요`;}},4000);}
+async function stopTalk(){if(!TALK)return;const T=TALK;TALK=null;cancelAnimationFrame(T.raf);
+ // 마지막 말이 글자로 바뀔 때까지 잠깐 기다려요
+ if(T.rec&&!T.rec._done){await new Promise(res=>{T.rec._res=res;try{T.rec.stop();}catch(e){res();}setTimeout(res,1200);});}
+ try{T.ms&&T.ms.getTracks().forEach(t=>t.stop());T.ac&&T.ac.close();}catch(e){}
+ document.querySelectorAll('#wave i').forEach(b=>b.style.height='6px');
+ NOMA.patch({talk:{on:false,to:T.to,text:'',t:Date.now()}});
+ const text=(T.text||'').trim();
+ if(!text){$('talk').className='talk warn';$('talkT').textContent='말한 내용을 알아듣지 못했어요';$('talkS').textContent=T.err||'다시 눌러 말하거나 아래에 입력해 보내 주세요';$('talkIn').focus();return;}
+ sendVoice(T.to,T.nm,text);}
+$('talkIn').addEventListener('input',()=>{$('talkSend').disabled=!$('talkIn').value.trim();});
+function sendTyped(){const v=$('talkIn').value.trim();if(!v)return;$('talkIn').value='';$('talkSend').disabled=true;sendVoice(focusTo(),focusName(),v);}
+$('talkSend').onclick=sendTyped;$('talkIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendTyped();}});
 $('talkBtn').onclick=()=>TALK?stopTalk():startTalk();
 $('closeFocus').addEventListener('click',()=>{if(TALK)stopTalk();SELV=null;});
 $('qm').innerHTML=QUICK.map(q=>`<button data-q="${q}">${q}</button>`).join('');
