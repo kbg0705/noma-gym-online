@@ -254,32 +254,20 @@ function say(t,force){if(!sound)return;const now=performance.now();if(!force&&no
 function setSnd(){const vn=VOICE?(/google/i.test(VOICE.name)?'구글 여자 목소리':/sunhi/i.test(VOICE.name)?'선희 (자연스러운 목소리)':/seohyeon/i.test(VOICE.name)?'서현 (자연스러운 목소리)':VOICE.name.replace(/^Microsoft\s+/,'').replace(/\s*\(.*\)/,'').replace(/\s*-\s*Korean.*$/i,'')):'';$('snd').textContent=(sound?'소리 켜짐':'소리 꺼짐')+(sound&&vn?' · '+vn:'')+' · M';}
 $('snd').onclick=()=>{sound=!sound;setSnd();};setSnd();
 /* ================= 배경 음악 (목소리가 나오면 작아져요) ================= */
-// 파일 없이 브라우저에서 바로 만드는 가벼운 운동 비트예요. 코치 목소리가 나오는 동안은 음악을 줄여요(더킹)
-const BGM=(()=>{let ac=null,master=null,duck=null,timer=null,step=0,next=0;const BPM=112,SP=60/BPM/2;
-  const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]; // Am F C G
-  const hz=n=>440*Math.pow(2,(n-69)/12);
+// 운동 중 배경 음악은 audio/bgm.mp3를 끊김 없이 반복해서 틀어요. 코치 목소리가 나오는 동안은 음악을 줄여요(더킹)
+const BGM=(()=>{let ac=null,master=null,duck=null,src=null,buf=null,loading=false;
   function init(){if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
-    master=ac.createGain();master.gain.value=0;duck=ac.createGain();duck.gain.value=1;
-    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;master.connect(duck).connect(lp).connect(ac.destination);}
-  function env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);}
-  function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);env(g,t,.005,.9,.28);o.connect(g).connect(master);o.start(t);o.stop(t+.35);}
-  let nb=null;function hat(t,v){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=7000;env(g,t,.002,v,.05);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+.08);}
-  function tone(t,n,dur,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(n);env(g,t,.02,v,dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);}
-  function tick(){while(next<ac.currentTime+.25){const t=next,b=step%16,ch=CH[Math.floor(step/16)%4];
-      if(b%4===0)kick(t);if(b%2===1)hat(t,b%4===3?.16:.08);
-      if(b%4===0||b===6||b===14)tone(t,ch[0]-12,SP*1.6,.22,'triangle');
-      if(b===0||b===8)ch.forEach(n=>tone(t,n,SP*7,.045,'sawtooth'));
-      if(b%4===2)tone(t,ch[(step>>2)%3]+12,SP*.8,.035,'sine');
-      step++;next+=SP;}}
+    master=ac.createGain();master.gain.value=0;duck=ac.createGain();duck.gain.value=1;master.connect(duck).connect(ac.destination);}
+  function load(){if(buf||loading)return;loading=true;fetch('../audio/bgm.mp3').then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d)).then(b=>{buf=b;play();}).catch(()=>{loading=false;});}
+  function play(){if(!buf||src)return;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(master);src.start();}
   let want=0;
   function level(v){want=v;if(!ac)return;master.gain.setTargetAtTime(v,ac.currentTime,.4);}
-  function start(v){init();if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});if(!timer){next=ac.currentTime+.1;timer=setInterval(tick,60);}level(v);}
+  function start(v){init();if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});load();play();level(v);}
   // 목소리가 나오는 동안 음악을 확 줄였다가, 끝나면 천천히 돌려요
-  setInterval(()=>{if(!ac)return;const talk=window.NOMA_TALKING?window.NOMA_TALKING():('speechSynthesis'in window&&speechSynthesis.speaking);duck.gain.setTargetAtTime(talk?.22:1,ac.currentTime,talk?.06:.5);},100);
+  setInterval(()=>{if(!ac)return;const talk=window.NOMA_TALKING?window.NOMA_TALKING():('speechSynthesis'in window&&speechSynthesis.speaking);duck.gain.setTargetAtTime(talk?.25:1,ac.currentTime,talk?.06:.5);},100);
   const unlock=()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});};['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock));
   return {start,level,get on(){return want>0}};})();
-function bgm(){const m=typeof mode==='string'?mode:'intro';if(!sound||q.get('music')==='off'){BGM.level(0);return;}BGM.start(['run','count','wait'].includes(m)?.24:.12);}
+function bgm(){const m=typeof mode==='string'?mode:'intro';if(!sound||q.get('music')==='off'){BGM.level(0);return;}BGM.start(['run','count','wait'].includes(m)?.55:.25);}
 addEventListener('pointerdown',bgm,{once:true});addEventListener('keydown',bgm,{once:true});
 setInterval(bgm,1000);window.NOMA_BGM=BGM;
 
