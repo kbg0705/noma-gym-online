@@ -43,6 +43,10 @@ window.NOMA = (() => {
   let client = null, seq = 0, waiting = {};
   // 실시간 신호(부스 카메라 영상 연결 등): 필요한 화면만 구독해요. 상태에는 남기지 않아요
   let sigOn = false; const sigSubs = [];
+  // 설문 응답 기록: 수업 상태와 따로, 방마다 계속 쌓이는 목록(retained). 처음부터/새 수업을 눌러도 지워지지 않아요
+  let survey = null, survOn = false, survGot = false; const survSubs = [];
+  const survSub = () => { if (client && client.connected) client.subscribe(T + 'survey', { qos: 1 }); };
+  const survPub = arr => { if (client && client.connected) client.publish(T + 'survey', JSON.stringify(arr), { retain: true, qos: 1 }); };
   function applyOp(op) {
     if (state && (state._seen || []).includes(op.id)) return;
     const prev = state, s = op.type === 'reset' ? initial() : clone(state || initial());
@@ -60,11 +64,13 @@ window.NOMA = (() => {
       client.on('connect', () => {
         client.subscribe([T + 'state', T + 'op'], { qos: 1 });
         if (sigOn) client.subscribe(T + 'sig', { qos: 0 });
+        if (survOn) survSub();
         // 방에 아직 상태가 없으면 처음 상태를 만들어요
         setTimeout(() => { if (!state) { state = initial(); client.publish(T + 'state', JSON.stringify(state), { retain: true, qos: 1 }); emit(null); } }, 1500);
       });
       client.on('message', (topic, buf) => {
         let d; try { d = JSON.parse(buf.toString()); } catch (e) { return; }
+        if (topic === T + 'survey') { survGot = true; if (Array.isArray(d)) { survey = d; survSubs.forEach(f => f(survey)); } return; }
         if (topic === T + 'sig') { if (d.from !== myId) sigSubs.forEach(f => { try { f(d); } catch (e) { console.warn(e); } }); return; }
         if (topic === T + 'state') { if (!state || (d.v || 0) > (state.v || 0)) { const prev = state; state = d; emit(prev); } }
         else if (topic === T + 'op') applyOp(d);
@@ -95,6 +101,13 @@ window.NOMA = (() => {
   return {
     connect,
     id: myId,
+    survey: {
+      on(f) { if (f) survSubs.push(f); if (!survOn) { survOn = true; survSub(); } if (survey && f) f(survey); },
+      // 목록에 한 줄 더해요(같은 id는 한 번만). 받은 목록에 붙여서 다시 올려요
+      merge(items) { const m = new Map(); [...(survey || []), ...items].forEach(x => x && x.id && m.set(x.id, x)); const arr = [...m.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-500); survey = arr; survPub(arr); survSubs.forEach(f => f(arr)); return arr; },
+      add(item) { this.on(); const go = () => this.merge([item]); const t0 = Date.now(); const wait = () => (survGot || Date.now() - t0 > 2500) && client && client.connected ? go() : setTimeout(wait, 200); wait(); },
+      get list() { return survey || []; }
+    },
     sig: o => { if (!SERVER && client && client.connected) client.publish(T + 'sig', JSON.stringify({ ...o, from: myId }), { qos: 0 }); },
     onSig: f => { sigSubs.push(f); if (!sigOn) { sigOn = true; if (client && client.connected) client.subscribe(T + 'sig', { qos: 0 }); } },
     get state() { return state; },

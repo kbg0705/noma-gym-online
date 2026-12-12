@@ -220,6 +220,15 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
 .tin button{height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--mint);color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .tin button:disabled{opacity:.35;cursor:default}
 .talk.warn{border-color:#F5B544}.talk.warn #talkS{color:#FFE2A8}
+#svPop{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50}
+#svPop.on{display:flex}
+#svPop .box{width:1200px;max-height:820px;display:flex;flex-direction:column;background:#0d1010;border:1px solid rgba(71,224,212,.35);border-radius:28px;padding:36px 40px}
+#svPop .sh{display:flex;align-items:center;gap:12px}#svPop .sh b{font-size:28px}#svPop .sh span{display:block;color:var(--sub);font-size:16px;margin-top:6px}
+#svPop .sumR{display:flex;gap:12px;margin:22px 0 16px}#svPop .sumR div{padding:12px 18px;border-radius:14px;background:#141818;border:1px solid var(--line);font-size:16px;color:var(--sub)}#svPop .sumR div b{color:var(--mintT);font-size:22px;margin-left:8px}
+#svPop .tw{flex:1;overflow:auto;border-top:1px solid var(--line)}
+#svPop table{width:100%;border-collapse:collapse;font-size:16px}#svPop th{position:sticky;top:0;background:#0d1010;text-align:left;color:var(--sub);font-weight:600;padding:12px 10px;border-bottom:1px solid var(--line)}#svPop td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+#svPop .em{padding:60px 0;text-align:center;color:var(--sub)}
+#svBtn b{color:var(--mintT);margin-left:4px}
 </style>
 </head>
 <body>
@@ -230,6 +239,7 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
     <div class="cls" id="clsLine"><span>19:00</span>12분 AMRAP 덤벨</div>
     <div class="sp"></div>
     <div class="chipS" id="stChip"><i></i><span>수업 준비</span></div>
+    <button class="ghost" id="svBtn">설문 응답 <b id="svN">0</b></button>
     <button class="ghost" id="qrBtn">회원 앱 QR</button>
     <button class="ghost" id="resetBtn">처음부터</button>
   </div>
@@ -315,11 +325,12 @@ textarea:focus{border-color:rgba(71,224,212,.6)}
   </div>
 
   <div id="sentPop"><div class="box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b id="sentTit">전송 완료</b><p id="sentSub"></p><div class="pbtn"><button id="popMore">다른 회원에게 보내기</button><button id="popNew">새 체험 시작하기</button></div><small class="pnote">새 체험을 시작하면 코치·부스·회원 화면이 모두 처음으로 돌아가요</small></div></div>
+  <div id="svPop"><div class="box"><div class="sh"><div><b>회원 설문 응답</b><span id="svSub">수업이 끝나고 회원 앱에서 남긴 응답이 쌓여요</span></div><div style="flex:1"></div><button class="ghost" id="svCsv">CSV 내보내기</button><button class="ghost xbtn" id="svClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sumR" id="svSum"></div><div class="tw"><table id="svT"></table></div></div></div>
   <div id="qr"><div class="box"><div id="qrImg"></div><p>폰 카메라로 찍어 주세요</p><small id="qrUrl"></small></div></div>
   <div id="off">서버와 연결이 끊겼어요 · 다시 연결하는 중</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="common.js?v=22"></script>
+<script src="common.js?v=23"></script>
 <script>
 const $=id=>document.getElementById(id);const QS=new URLSearchParams(location.search);
 const stage=$('stage');function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
@@ -619,6 +630,25 @@ if(window.NOMA&&NOMA.onSig)NOMA.onSig(async d=>{if(d.to!==NOMA.id)return;
   else if(d.k==='jpg'){if(!CAM.t0)return;CAM.jpgT=Date.now();$('fJpg').src=d.d;}
   else if(d.k==='nocam')CAM.nocam=Date.now();
 });
+
+/* ================= 설문 응답 모아 보기 =================
+   회원 앱 마지막 설문 응답은 방마다 따로 쌓여요(처음부터를 눌러도 남아요). 이 코치 브라우저에도 한 벌 더 저장해 두고, 서버 쪽 목록이 비면 다시 채워요. */
+const SVK='noma_survey_'+(QS.get('room')||'main');let SV=[];
+const svLocal=()=>{try{return JSON.parse(localStorage.getItem(SVK)||'[]');}catch(e){return [];}};
+function svRender(){const ehs=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('svN').textContent=SV.length;const cnt={};SV.forEach(x=>cnt[x.answer]=(cnt[x.answer]||0)+1);
+  $('svSum').innerHTML=`<div>전체<b>${SV.length}</b></div>`+['조금 힘들었어요','딱 좋았어요','더 할 수 있었어요'].map(a=>`<div>${a}<b>${cnt[a]||0}</b></div>`).join('');
+  const d=t=>{const x=new Date(t);return `${x.getMonth()+1}/${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`;};
+  $('svT').innerHTML=SV.length?`<tr><th>남긴 시간</th><th>회원</th><th>응답</th><th>수업</th><th>장소</th><th>수업 전 컨디션</th></tr>`+[...SV].reverse().map(x=>`<tr><td>${d(x.t)}</td><td>${ehs(x.name)}</td><td style="color:var(--mintT);font-weight:700">${ehs(x.answer)}</td><td>${ehs([x.time,x.cls].filter(Boolean).join(' · '))}</td><td>${ehs(x.place)}</td><td>${ehs([x.body,x.mood].filter(Boolean).join(' · '))}</td></tr>`).join(''):'<tr><td class="em">아직 응답이 없어요</td></tr>';}
+function svCsv(){const H=['남긴 시간','회원','응답','수업 시간','수업','장소','몸 상태','마음'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=SV.map(x=>[new Date(x.t).toLocaleString('ko-KR'),x.name,x.answer,x.time,x.cls,x.place,x.body,x.mood].map(q).join(','));
+  const blob=new Blob(['﻿'+[H.map(q).join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NOMA_GYM_설문응답.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+if(window.NOMA&&NOMA.survey){SV=svLocal();svRender();
+  NOMA.survey.on(list=>{const loc=svLocal(),ids=new Set(list.map(x=>x.id)),miss=loc.filter(x=>!ids.has(x.id));
+    if(miss.length){NOMA.survey.merge(miss);return;}
+    SV=list;try{localStorage.setItem(SVK,JSON.stringify(list));}catch(e){}svRender();});}
+$('svBtn').onclick=()=>{svRender();$('svPop').classList.add('on');};$('svClose').onclick=()=>$('svPop').classList.remove('on');
+$('svPop').addEventListener('click',e=>{if(e.target.id==='svPop')$('svPop').classList.remove('on');});$('svCsv').onclick=svCsv;
 </script>
 </body>
 </html>
